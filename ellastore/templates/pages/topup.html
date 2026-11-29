@@ -29,7 +29,7 @@
       {%- endif %}
 
       <button type="button" class="btn ghost" data-check>Check player</button>
-      <p class="player-status" data-player-status>Not checked yet.</p>
+      <p class="player-status" data-player-status aria-live="polite">Not checked yet.</p>
     </section>
 
     <section class="card">
@@ -63,7 +63,7 @@
         <input id="coupon" autocomplete="off" placeholder="ELLA10">
         <button type="button" class="btn ghost" data-apply>Apply</button>
       </div>
-      <p class="coupon-msg" data-coupon-msg></p>
+      <p class="coupon-msg" data-coupon-msg aria-live="polite"></p>
 
       <dl class="totals">
         <div><dt>Subtotal</dt><dd data-subtotal>$0.00</dd></div>

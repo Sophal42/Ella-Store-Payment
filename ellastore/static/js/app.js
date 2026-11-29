@@ -54,6 +54,7 @@ function initTopup(root) {
   const couponInput = $('#coupon', root);
   const couponMsg = $('[data-coupon-msg]', root);
   const payButton = $('[data-pay]', root);
+  const payLabel = payButton.textContent;
   const grid = $('.topup-grid', root);
   const receipt = $('[data-receipt]', root);
 
@@ -92,6 +93,14 @@ function initTopup(root) {
     setStatus('Not checked yet.');
   }
 
+  /** Pay button label + state while the order request is in flight. */
+  function setPayBusy(busy) {
+    payButton.disabled = busy;
+    payButton.textContent = busy ? 'Processing...' : payLabel;
+    if (busy) payButton.setAttribute('aria-busy', 'true');
+    else payButton.removeAttribute('aria-busy');
+  }
+
   /** Swap the form for the receipt panel. Returns false if the page has no panel. */
   function showReceipt(order) {
     if (!receipt) return false;
@@ -112,7 +121,7 @@ function initTopup(root) {
   function resetForm() {
     if (grid) grid.hidden = false;
     receipt.hidden = true;
-    payButton.disabled = false;
+    setPayBusy(false);
 
     $$('input[name="product"]', root).forEach(input => { input.checked = false; });
     coupon = '';
@@ -208,7 +217,7 @@ function initTopup(root) {
       return;
     }
 
-    payButton.disabled = true;
+    setPayBusy(true);
     const res = await api('/api/orders', {
       game_id: gameId,
       uid: uid.value.trim(),
@@ -221,13 +230,13 @@ function initTopup(root) {
     if (res.ok) {
       // The button stays disabled behind the receipt, so the same order cannot be sent twice.
       if (!showReceipt(res.order)) {
-        payButton.disabled = false;
+        setPayBusy(false);
         toast(`Order #${res.order.id} created - ${money(res.order.total)}`, 5000);
       }
       return;
     }
 
-    payButton.disabled = false;
+    setPayBusy(false);
     toast(res.error);
   });
 

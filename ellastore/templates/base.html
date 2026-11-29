@@ -10,6 +10,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#main">Skip to content</a>
+
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="{{ url_for('pages.home') }}">ELLA<span>STORE</span></a>
@@ -28,7 +30,7 @@
   </div>
 </header>
 
-<main class="wrap">
+<main class="wrap" id="main">
   {% block content %}{% endblock %}
 </main>
 
