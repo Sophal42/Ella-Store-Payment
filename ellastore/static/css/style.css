@@ -316,6 +316,11 @@ input:focus, select:focus { border-color: var(--brand); background: #fff; }
 .pay strong { font-size: 13px; }
 .pay small { color: var(--muted); font-size: 11px; }
 
+/* Payment method that exists in the backend but is not wired up yet. */
+.pay.is-unavailable { opacity: .55; cursor: not-allowed; }
+.pay.is-unavailable small { color: #b45309; font-weight: 700; }
+.pay.is-unavailable:has(input:disabled) { border-color: #f1f2f6; background: #fff; }
+
 .coupon-row { display: flex; gap: 8px; }
 .coupon-row input { flex: 1; }
 .coupon-row .btn { flex-shrink: 0; }
