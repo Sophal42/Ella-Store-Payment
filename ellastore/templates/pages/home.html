@@ -31,4 +31,29 @@
   <p class="empty">No games match "{{ query }}". <a href="{{ url_for('pages.home') }}">Clear search</a></p>
   {% endif %}
 </section>
+
+<section class="section">
+  <div class="section-head">
+    <h2>Why choose us</h2>
+  </div>
+  <div class="feature-grid">
+    {%- for f in features %}
+    <article class="feature">
+      <span class="feature-icon" aria-hidden="true">
+        {%- if f.icon == 'bolt' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M13 3 5 14h5l-1 7 8-11h-5l1-7Z"/></svg>
+        {%- elif f.icon == 'shield-badge' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M12 3 5 6v5c0 4.5 3 8 7 10 4-2 7-5.5 7-10V6l-7-3Z"/><path d="m9 12 2 2 4-4"/></svg>
+        {%- elif f.icon == 'headset' %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 13v-1a8 8 0 0 1 16 0v1"/><rect x="2.5" y="13" width="4" height="6" rx="1.6"/><rect x="17.5" y="13" width="4" height="6" rx="1.6"/></svg>
+        {%- else %}
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
+        {%- endif %}
+      </span>
+      <strong>{{ f.title }}</strong>
+      <p>{{ f.text }}</p>
+    </article>
+    {%- endfor %}
+  </div>
+</section>
 {% endblock %}

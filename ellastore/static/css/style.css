@@ -192,6 +192,36 @@ main.wrap { flex: 1; padding-top: 20px; padding-bottom: 56px; }
 .empty { padding: 40px 0; color: var(--muted); text-align: center; }
 .empty a { color: var(--brand); font-weight: 600; }
 
+/* ---------- feature cards ---------- */
+.section + .section { margin-top: 28px; }
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.feature {
+  padding: 18px;
+  background: var(--card);
+  border: 1px solid #eef1f8;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.feature-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  background: #eff6ff;
+  color: var(--brand);
+}
+.feature-icon svg { width: 20px; height: 20px; }
+.feature strong { display: block; margin-top: 12px; font-size: 14px; }
+.feature p { margin: 4px 0 0; color: var(--muted); font-size: 12.5px; }
+
 /* ---------- top-up page ---------- */
 .back { display: inline-block; margin: 4px 0 12px; font-size: 13px; font-weight: 600; color: var(--muted); }
 .back:hover { color: var(--brand); }

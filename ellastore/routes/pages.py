@@ -2,6 +2,7 @@
 
 from flask import Blueprint, abort, jsonify, render_template, request
 
+from .. import content
 from ..catalog import all_games, get_game
 
 bp = Blueprint("pages", __name__)
@@ -13,7 +14,7 @@ def home():
     games = all_games()
     if q:
         games = [g for g in games if q.lower() in g.name.lower()]
-    return render_template("pages/home.html", games=games, query=q)
+    return render_template("pages/home.html", games=games, query=q, features=content.FEATURES)
 
 
 @bp.route("/game/<game_id>")
