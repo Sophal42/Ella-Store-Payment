@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="{{ url_for('static', filename='css/admin.css') }}">
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 <div class="shell">
   <aside class="sidebar">
     <a class="brand" href="{{ url_for('admin.dashboard') }}">ELLASTORE <em>ADMIN</em></a>
@@ -23,7 +24,8 @@
     <nav class="side-nav">
       {%- for endpoint, label, badge in nav %}
       {%- set active = request.endpoint == endpoint or (endpoint == 'admin.order_list' and request.endpoint == 'admin.order_detail') %}
-      <a href="{{ url_for(endpoint) }}" class="{{ 'is-active' if active else '' }}">
+      <a href="{{ url_for(endpoint) }}" class="{{ 'is-active' if active else '' }}"
+         {%- if active %} aria-current="page"{% endif %}>
         {{ label }}
         {%- if badge %}<span class="badge">{{ badge }}</span>{% endif %}
       </a>
@@ -39,7 +41,7 @@
     </div>
   </aside>
 
-  <main class="content">
+  <main class="content" id="main">
     <header class="page-head">
       <div>
         <h1>{% block heading %}{% endblock %}</h1>
