@@ -19,12 +19,17 @@
   <div class="wrap header-inner">
     <a class="logo" href="{{ url_for('pages.home') }}">ELLA<span>STORE</span></a>
 
+    <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false"
+            aria-controls="gameMenu" aria-label="Games menu">
+      <span></span><span></span><span></span>
+    </button>
+
     <form class="search" action="{{ url_for('pages.home') }}" method="get" role="search">
       <input id="searchInput" name="q" type="search" value="{{ query or '' }}"
              placeholder="Search games..." aria-label="Search games">
     </form>
 
-    <nav class="nav" aria-label="Games">
+    <nav class="nav" id="gameMenu" aria-label="Games">
       {%- for g in nav_games %}
       <a href="{{ url_for('pages.topup', game_id=g.id) }}"
          class="{{ 'is-active' if request.view_args and request.view_args.get('game_id') == g.id else '' }}">{{ g.name }}</a>

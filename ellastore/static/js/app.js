@@ -40,6 +40,28 @@ $$('form[data-subscribe]').forEach(form => {
   });
 });
 
+/* ---------- mobile game menu ---------- */
+const menuToggle = $('[data-menu-toggle]');
+const gameMenu = $('#gameMenu');
+
+if (menuToggle && gameMenu) {
+  const setMenu = open => {
+    menuToggle.setAttribute('aria-expanded', String(open));
+    gameMenu.classList.toggle('is-open', open);
+  };
+
+  menuToggle.addEventListener('click', () => {
+    setMenu(menuToggle.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && gameMenu.classList.contains('is-open')) {
+      setMenu(false);
+      menuToggle.focus();
+    }
+  });
+}
+
 /* ---------- top-up page ---------- */
 function initTopup(root) {
   if (!root) return;
