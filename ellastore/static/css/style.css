@@ -516,3 +516,40 @@ select:focus-visible,
   .toast,
   .skip-link { transition: none; }
 }
+
+/* ---------- print ---------- */
+.receipt-brand { display: none; }
+
+@media print {
+  @page { margin: 18mm; }
+
+  body { background: #fff; }
+
+  .site-header,
+  .site-footer,
+  .toast,
+  .skip-link,
+  .back,
+  .game-hero,
+  .receipt-actions { display: none !important; }
+
+  /* Once an order exists, print the receipt only - not the form behind it. */
+  .topup:has([data-receipt]:not([hidden])) .topup-grid { display: none !important; }
+
+  .receipt {
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+    text-align: left;
+  }
+  .receipt-brand { display: block; margin: 0 0 18px; font-size: 13px; font-weight: 700; }
+  .receipt-icon { display: none; }
+  .receipt-title { font-size: 20px; }
+  .receipt dl > div { border-bottom: 1px solid #d4d4d8; }
+  .receipt dd { text-align: right; }
+  .fineprint { color: #3f3f46; }
+  .card { border: 0; box-shadow: none; padding: 0; }
+  .topup { padding: 0; }
+}
