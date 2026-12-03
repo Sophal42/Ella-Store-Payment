@@ -35,6 +35,20 @@ CREATE TABLE IF NOT EXISTS subscribers (
     email      TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
 );
+
+-- One row per attempt to collect money for an order. `qr` is what the customer
+-- scans; `status` tracks whether the provider has confirmed it.
+CREATE TABLE IF NOT EXISTS payments (
+    id         TEXT PRIMARY KEY,
+    order_id   TEXT NOT NULL,
+    amount     REAL NOT NULL,
+    status     TEXT NOT NULL,
+    qr         TEXT NOT NULL,
+    created_at TEXT NOT NULL,
+    paid_at    TEXT
+);
+
+CREATE INDEX IF NOT EXISTS payments_order ON payments (order_id, status);
 """
 
 

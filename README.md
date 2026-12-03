@@ -39,6 +39,8 @@ To change it, run `init-admin` and restart the server.
   | `POST /api/coupon` | 20 / min |
   | `POST /api/orders` | 15 / min |
   | `GET /api/orders/<id>` | 60 / min |
+  | `POST /api/orders/<id>/payment` | 15 / min |
+  | `POST /api/payments/webhook` | 120 / min |
   | `POST /api/subscribe` | 10 / min |
 
   `/api/games` reads are unlimited. Throttled calls return `429` with a `Retry-After` header;
@@ -46,7 +48,10 @@ To change it, run `init-admin` and restart the server.
   clean slate per app and do not need to disable anything.
 - **Admin panel** uses a signed session cookie plus a CSRF token on every POST (`admin/auth.py`),
   with an 8 hour lifetime and `HttpOnly` / `SameSite=Lax`.
-- **Not wired up yet:** the player lookup is a deterministic mock, no payment gateway is connected,
+- **Payment webhooks are signed.** `/api/payments/webhook` verifies an HMAC-SHA256 header before
+  touching an order, compares the amount in cents, and treats a repeated callback as a no-op. The
+  demo endpoint that fakes a callback is gated behind `PAYMENT_DEMO`; turn it off outside a classroom.
+- **Not wired up yet:** the player lookup is a deterministic mock and no real provider is connected,
   and `wallet` is refused with "Wallet payments are not available yet" - there is no balance table to
   debit yet.
 
@@ -85,7 +90,7 @@ ellastore/
   content.py                 site copy: slides, features, payment methods, footer
   db.py                      SQLite connection + schema
   services/                  business logic (no Flask/HTTP, except ratelimit.py)
-    players.py  coupons.py  orders.py  subscribers.py  reports.py  ratelimit.py
+    players.py  coupons.py  orders.py  payments.py  subscribers.py  reports.py  ratelimit.py
   routes/
     pages.py                 HTML pages:  /  and  /game/<id>
     api.py                   JSON API:    /api/...
@@ -116,6 +121,22 @@ pending_payment ──> paid ──> delivered ──> refunded
 quietly re-enter the revenue totals. A `pending_payment` order may jump straight to `delivered` for
 customers who pay offline and get marked by hand. Only `paid` and `delivered` count as revenue.
 
+## Payments
+
+No real gateway is connected, but the flow has the shape one needs. Asking for
+`/api/orders/<id>/payment` creates a `payments` row with a KHQR-style payload and keeps the order at
+`pending_payment`. When money arrives the provider calls `/api/payments/webhook` with the JSON body
+signed by `PAYMENT_SECRET`; the handler checks the signature, checks the amount against the intent,
+settles the intent and flips the order to `paid`. Replays are no-ops, so a provider that retries its
+callback cannot double-charge or double-count.
+
+For demos, `POST /api/payments/<id>/demo-confirm` builds exactly that signed event and pushes it
+through the same handler. Set `PAYMENT_DEMO=0` (or `PAYMENT_DEMO = False` in `instance/config.py`)
+to remove the endpoint before showing the app to anyone outside the classroom.
+
+To use a real provider: put its signing key in `PAYMENT_SECRET`, replace the payload built in
+`services/payments.py:start`, and point the provider's callback URL at `/api/payments/webhook`.
+
 ## API
 
 | Method | Path | Body |
@@ -125,8 +146,10 @@ customers who pay offline and get marked by hand. Only `paid` and `delivered` co
 | POST | `/api/coupon` | `{code}` |
 | POST | `/api/orders` | `{game_id, uid, server, item, pay, coupon}` |
 | GET | `/api/orders/<id>` | |
+| POST | `/api/orders/<id>/payment` | starts a payment, returns `{payment}` with the QR |
+| POST | `/api/payments/webhook` | provider callback, `X-Signature` header, `{payment_id, status, amount}` |
+| POST | `/api/payments/<id>/demo-confirm` | fake provider callback, only while `PAYMENT_DEMO` is on |
 | POST | `/api/subscribe` | `{email}` |
 
 Prices and discounts are computed on the server; the client total is never trusted.
-The player lookup is still a mock (`services/players.py:lookup_name`) and no payment gateway is connected;
-orders are saved with status `pending_payment`.
+The player lookup is still a mock (`services/players.py:lookup_name`).

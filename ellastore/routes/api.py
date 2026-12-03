@@ -5,10 +5,12 @@ failure carries `"ok": false` and an `"error"` string that the storefront shows
 verbatim, so the messages are written for customers.
 """
 
-from flask import Blueprint, jsonify, request
+import json
+
+from flask import Blueprint, abort, current_app, jsonify, request
 
 from ..catalog import all_games, get_game
-from ..services import ValidationError, coupons, orders, players, ratelimit, subscribers
+from ..services import ValidationError, coupons, orders, payments, players, ratelimit, subscribers
 
 bp = Blueprint("api", __name__, url_prefix="/api")
 
@@ -97,3 +99,46 @@ def order_detail(order_id):
 def subscribe():
     subscribers.subscribe(payload().get("email"))
     return jsonify({"ok": True})
+
+
+# ------------------------------------------------------------------ payments
+
+
+@bp.post("/orders/<order_id>/payment")
+def start_payment(order_id):
+    return jsonify({"ok": True, "payment": payments.start(order_id)}), 201
+
+
+@bp.post("/payments/webhook")
+def payment_webhook():
+    """The provider calls this. The body bytes are signed, so read them raw."""
+    order = payments.handle(
+        request.get_data(),
+        request.headers.get("X-Signature", ""),
+        current_app.config["PAYMENT_SECRET"],
+    )
+    return jsonify({"ok": True, "order": order})
+
+
+@bp.post("/payments/<payment_id>/demo-confirm")
+def demo_confirm(payment_id):
+    """Pretend to be the provider, for demos where no gateway exists.
+
+    Builds the same signed event the webhook would receive and pushes it
+    through the same handler. Disabled with PAYMENT_DEMO=0.
+    """
+    if not current_app.config.get("PAYMENT_DEMO", True):
+        abort(404)
+
+    payment = payments.get(payment_id)
+    if payment is None:
+        return error("Unknown payment", 404)
+
+    secret = current_app.config["PAYMENT_SECRET"]
+    body = json.dumps({
+        "payment_id": payment["id"],
+        "status": "paid",
+        "amount": payment["amount"],
+    }).encode("utf-8")
+
+    return jsonify({"ok": True, "order": payments.handle(body, payments.sign(body, secret), secret)})

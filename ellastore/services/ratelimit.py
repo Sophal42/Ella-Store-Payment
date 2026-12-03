@@ -21,6 +21,9 @@ LIMITS = {
     "api.create_order": (15, 60),
     "api.order_detail": (60, 60),
     "api.subscribe": (10, 60),
+    "api.start_payment": (15, 60),
+    "api.payment_webhook": (120, 60),
+    "api.demo_confirm": (15, 60),
 }
 
 

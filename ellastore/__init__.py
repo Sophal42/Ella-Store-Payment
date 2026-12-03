@@ -24,6 +24,12 @@ def create_app(test_config=None):
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         # Per-route limits for the JSON API live in services/ratelimit.py.
         RATELIMIT_ENABLED=True,
+        # Signs the payment provider's webhook callbacks. Change it in
+        # instance/config.py and configure the same value at the provider.
+        PAYMENT_SECRET=os.environ.get("PAYMENT_SECRET", "dev-payment-secret"),
+        # Enables /api/payments/<id>/demo-confirm, which fakes a provider
+        # callback. Turn it off (PAYMENT_DEMO=0) once a real gateway is wired.
+        PAYMENT_DEMO=os.environ.get("PAYMENT_DEMO", "1") == "1",
     )
 
     # Local secrets written by `init-admin`. Missing on a fresh clone, which is
