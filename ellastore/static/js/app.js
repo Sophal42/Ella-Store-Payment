@@ -62,6 +62,42 @@ if (menuToggle && gameMenu) {
   });
 }
 
+/* ---------- promo carousel ---------- */
+function initCarousel(root) {
+  const track = $('[data-track]', root);
+  if (!track) return;
+
+  const slides = [...track.children];
+  const dots = $$('[data-dot]', root);
+  let index = 0;
+
+  function paint(i) {
+    dots.forEach((dot, j) => dot.setAttribute('aria-current', String(j === i)));
+  }
+
+  function go(next) {
+    index = Math.max(0, Math.min(slides.length - 1, next));
+    slides[index].scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'start' });
+    paint(index);
+  }
+
+  $('[data-prev]', root)?.addEventListener('click', () => go(index - 1));
+  $('[data-next]', root)?.addEventListener('click', () => go(index + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => go(i)));
+
+  // Keep the dots honest when the strip is swiped instead of clicked.
+  track.addEventListener('scroll', () => {
+    if (!track.clientWidth) return;
+    const current = Math.round(track.scrollLeft / track.clientWidth);
+    if (current !== index) {
+      index = current;
+      paint(index);
+    }
+  }, { passive: true });
+}
+
+$$('[data-carousel]').forEach(initCarousel);
+
 /* ---------- top-up page ---------- */
 function initTopup(root) {
   if (!root) return;

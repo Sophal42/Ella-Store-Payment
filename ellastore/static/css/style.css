@@ -140,6 +140,98 @@ main.wrap { flex: 1; padding-top: 20px; padding-bottom: 56px; }
 .hero h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 38px); line-height: 1.15; }
 .hero .lede { margin: 0; color: #dbeafe; }
 
+/* ---------- promo carousel ---------- */
+.promo {
+  position: relative;
+  margin: 0 0 28px;
+  border-radius: 22px;
+  overflow: hidden;
+  box-shadow: var(--shadow);
+}
+
+.promo-track {
+  display: flex;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.promo-track::-webkit-scrollbar { display: none; }
+
+.promo-slide {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  min-height: 150px;
+  padding: 22px 56px;
+  scroll-snap-align: start;
+  color: #fff;
+}
+.promo-a { background: linear-gradient(120deg, #1e40af, #3b82f6); }
+.promo-b { background: linear-gradient(120deg, #0f766e, #14b8a6); }
+.promo-c { background: linear-gradient(120deg, #b45309, #f59e0b); }
+
+.promo-title { margin: 0; font-size: clamp(16px, 2.4vw, 22px); font-weight: 800; line-height: 1.2; }
+.promo-title span { opacity: .85; }
+
+.promo-lines {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12.5px;
+}
+.promo-lines li {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+}
+
+.promo-arrow {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .25);
+  color: #fff;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+}
+.promo-arrow:hover { background: rgba(0, 0, 0, .4); }
+.promo-arrow.prev { left: 10px; }
+.promo-arrow.next { right: 10px; }
+
+.promo-dots {
+  position: absolute;
+  bottom: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.promo-dots button {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .5);
+  cursor: pointer;
+  transition: width .2s ease;
+}
+.promo-dots button[aria-current="true"] { width: 22px; background: #fff; }
+
 /* ---------- sections ---------- */
 .section-head {
   display: flex;

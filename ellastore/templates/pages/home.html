@@ -8,6 +8,30 @@
   <p class="lede">Pay with ABA KHQR. Delivered straight to your player ID.</p>
 </section>
 
+<section class="promo" data-carousel aria-roledescription="carousel" aria-label="Promotions">
+  <div class="promo-track" data-track>
+    {%- for s in slides %}
+    <article class="promo-slide promo-{{ s.theme }}" role="group"
+             aria-roledescription="slide" aria-label="{{ loop.index }} of {{ slides|length }}">
+      <p class="promo-title">{{ s.title }} <span>{{ s.highlight }}</span></p>
+      <ul class="promo-lines">
+        {%- for line in s.lines %}<li>{{ line }}</li>{% endfor %}
+      </ul>
+    </article>
+    {%- endfor %}
+  </div>
+
+  <button type="button" class="promo-arrow prev" data-prev aria-label="Previous promotion">&#8249;</button>
+  <button type="button" class="promo-arrow next" data-next aria-label="Next promotion">&#8250;</button>
+
+  <div class="promo-dots">
+    {%- for s in slides %}
+    <button type="button" data-dot="{{ loop.index0 }}" aria-label="Go to promotion {{ loop.index }}"
+            {%- if loop.first %} aria-current="true"{% endif %}></button>
+    {%- endfor %}
+  </div>
+</section>
+
 <section class="section">
   <div class="section-head">
     <h2>{% if query %}Results for "{{ query }}"{% else %}Games{% endif %}</h2>

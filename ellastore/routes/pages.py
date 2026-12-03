@@ -14,7 +14,8 @@ def home():
     games = all_games()
     if q:
         games = [g for g in games if q.lower() in g.name.lower()]
-    return render_template("pages/home.html", games=games, query=q, features=content.FEATURES)
+    return render_template("pages/home.html", games=games, query=q,
+                           features=content.FEATURES, slides=content.SLIDES)
 
 
 @bp.route("/game/<game_id>")
