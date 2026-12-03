@@ -18,6 +18,18 @@ STATUSES = ("pending_payment", "paid", "delivered", "cancelled", "refunded")
 # Revenue in the reports counts only these.
 PAID_STATUSES = ("paid", "delivered")
 
+# Legal moves in the admin panel. cancelled and refunded are terminal: letting
+# one of them become "delivered" again would put the order back into revenue.
+# A pending order may jump straight to delivered, because shops do get paid
+# offline and mark it by hand.
+TRANSITIONS = {
+    "pending_payment": {"paid", "delivered", "cancelled"},
+    "paid": {"delivered", "refunded"},
+    "delivered": {"refunded"},
+    "cancelled": set(),
+    "refunded": set(),
+}
+
 
 def create(game, uid, server, product_index, pay, coupon=None):
     """Price an order server-side, store it as pending, and return it."""
@@ -107,8 +119,18 @@ def update_status(order_id, status):
     if status not in STATUSES:
         raise ValidationError("Unknown status")
 
-    db = get_db()
-    cur = db.execute("UPDATE orders SET status = ? WHERE id = ?", (status, str(order_id).upper()))
-    db.commit()
-    if cur.rowcount == 0:
+    order = get(order_id)
+    if order is None:
         raise ValidationError("Order not found")
+
+    current = order["status"]
+    allowed = TRANSITIONS.get(current, set())
+    if status != current and status not in allowed:
+        raise ValidationError(
+            f"An order that is {current.replace('_', ' ')} "
+            f"cannot be marked as {status.replace('_', ' ')}"
+        )
+
+    db = get_db()
+    db.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order["id"]))
+    db.commit()

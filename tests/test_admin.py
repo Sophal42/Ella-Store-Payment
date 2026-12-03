@@ -117,3 +117,46 @@ def test_logout(client):
     login(client)
     client.post("/admin/logout", data={"csrf_token": csrf(client)})
     assert client.get("/admin/").status_code == 302
+
+
+def test_cancelled_order_cannot_be_resurrected(client, app):
+    """A cancelled order must not come back as delivered - that would put its
+    total back into the revenue the dashboard reports."""
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "cancelled", "csrf_token": token})
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "delivered", "csrf_token": token})
+
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "cancelled"
+        assert reports.summary()["revenue"] == 0
+
+
+def test_pending_order_can_still_be_marked_delivered(client, app):
+    """Offline payment: the shop gets paid and marks the order by hand."""
+    order = place_order(client)
+    login(client)
+
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "delivered", "csrf_token": csrf(client)})
+
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "delivered"
+        assert reports.summary()["revenue"] == 4.99
+
+
+def test_delivered_order_can_be_refunded_but_not_unpaid(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "delivered", "csrf_token": token})
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "pending_payment", "csrf_token": token})
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "delivered"
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "refunded", "csrf_token": token})
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "refunded"

@@ -103,6 +103,19 @@ tests/                       pytest: pages + API
 Add a `Game(...)` to `GAMES` in `ellastore/catalog.py`. It appears automatically in the menu,
 the home grid, `/game/<id>`, and the API.
 
+## Order lifecycle
+
+```
+pending_payment ──> paid ──> delivered ──> refunded
+        │              └────────> refunded
+        └──> cancelled
+```
+
+`cancelled` and `refunded` are terminal. The admin panel refuses illegal moves
+(`TRANSITIONS` in `services/orders.py`), so a cancelled order cannot be marked delivered later and
+quietly re-enter the revenue totals. A `pending_payment` order may jump straight to `delivered` for
+customers who pay offline and get marked by hand. Only `paid` and `delivered` count as revenue.
+
 ## API
 
 | Method | Path | Body |
