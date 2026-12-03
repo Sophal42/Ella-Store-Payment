@@ -1,4 +1,4 @@
-"""Admin pages."""
+"""Admin pages: dashboard, orders, subscribers, catalog."""
 
 import csv
 import io
@@ -21,18 +21,19 @@ def game_name_filter(game_id):
 
 @bp.app_template_filter("nice_ceil")
 def nice_ceil(value):
-    """Round a chart maximum up to a clean axis value (1, 2, 2.5, 5 x 10^n)."""
+    """Round a chart maximum up to 1, 2, 2.5 or 5 x 10^n for the axis."""
     if not value or value <= 0:
         return 10
-    exp = 10 ** math.floor(math.log10(value))
+    magnitude = 10 ** math.floor(math.log10(value))
     for step in (1, 2, 2.5, 5, 10):
-        if value <= step * exp:
-            return step * exp
-    return 10 * exp
+        if value <= step * magnitude:
+            return step * magnitude
+    return 10 * magnitude
 
 
 @bp.context_processor
-def inject_admin_nav():
+def inject_pending_badge():
+    """The "Orders" sidebar link shows how many orders await payment."""
     return {"pending_count": reports.status_counts().get("pending_payment", 0)}
 
 
@@ -44,7 +45,7 @@ def dashboard():
         "admin/dashboard.html",
         stats=reports.summary(),
         daily=daily,
-        daily_total=sum(d["revenue"] for d in daily),
+        daily_total=sum(day["revenue"] for day in daily),
         games=reports.by_game(),
         recent=orders.search(per_page=8)[0],
     )
@@ -57,8 +58,10 @@ def order_list():
     game_id = request.args.get("game") or None
     q = request.args.get("q", "").strip() or None
     page = max(request.args.get("page", 1, type=int), 1)
+
     rows, total = orders.search(status, game_id, q, page, PER_PAGE)
     filters = {"status": status or "", "game": game_id or "", "q": q or ""}
+
     return render_template(
         "admin/orders.html",
         orders=rows,
@@ -66,7 +69,8 @@ def order_list():
         page=page,
         pages=max(math.ceil(total / PER_PAGE), 1),
         filters=filters,
-        query_args={k: v for k, v in filters.items() if v},
+        # Filters that are actually set; the pager appends only these.
+        query_args={key: value for key, value in filters.items() if value},
         status_counts=reports.status_counts(),
         statuses=orders.STATUSES,
         games=all_games(),
@@ -79,16 +83,21 @@ def order_detail(order_id):
     order = orders.get(order_id)
     if order is None:
         abort(404)
-    return render_template("admin/order_detail.html", order=order,
-                           game=get_game(order["game_id"]), statuses=orders.STATUSES)
+    return render_template(
+        "admin/order_detail.html",
+        order=order,
+        game=get_game(order["game_id"]),
+        statuses=orders.STATUSES,
+    )
 
 
 @bp.post("/orders/<order_id>/status")
 @login_required
 def order_status(order_id):
+    status = request.form.get("status")
     try:
-        orders.update_status(order_id, request.form.get("status"))
-        flash(f"Order {order_id} marked as {request.form['status'].replace('_', ' ')}", "success")
+        orders.update_status(order_id, status)
+        flash(f"Order {order_id} marked as {status.replace('_', ' ')}", "success")
     except ValidationError as err:
         flash(str(err), "error")
     return redirect(url_for("admin.order_detail", order_id=order_id))
@@ -103,13 +112,17 @@ def subscriber_list():
 @bp.route("/subscribers.csv")
 @login_required
 def subscriber_csv():
-    buf = io.StringIO()
-    writer = csv.writer(buf)
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
     writer.writerow(["email", "subscribed_at"])
-    for s in subscribers.all_subscribers():
-        writer.writerow([s["email"], s["created_at"]])
-    return Response(buf.getvalue(), mimetype="text/csv",
-                    headers={"Content-Disposition": "attachment; filename=subscribers.csv"})
+    for subscriber in subscribers.all_subscribers():
+        writer.writerow([subscriber["email"], subscriber["created_at"]])
+
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=subscribers.csv"},
+    )
 
 
 @bp.route("/games")

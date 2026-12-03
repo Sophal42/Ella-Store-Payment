@@ -1,13 +1,16 @@
-"""Game catalog.
+"""The games we sell.
 
-Put your OFFICIAL, licensed image URLs in `cover`, `icon` and `banner` (and
-`image` on a Product). When a URL is empty or fails to load, a styled
-fallback is shown automatically.
+Prices live in code, not in the database: the catalog changes with a deploy,
+never with a customer action, so the server is always the authority on price.
+
+Put the official image URLs in `cover`, `icon`, `banner` (and `image` on a
+product). When a URL is missing the templates draw a gradient fallback, which
+is why an empty string is a valid value.
 
 Product kinds: diamond, pass, coin, crystal.
 """
 
-from dataclasses import asdict, dataclass, field
+from dataclasses import asdict, dataclass
 
 
 @dataclass(frozen=True)
@@ -38,7 +41,14 @@ class Game:
         return asdict(self)
 
     def product(self, index):
-        return self.products[index] if 0 <= index < len(self.products) else None
+        """The product at `index`, or None if the client sent nonsense."""
+        try:
+            index = int(index)
+        except (TypeError, ValueError):
+            return None
+        if 0 <= index < len(self.products):
+            return self.products[index]
+        return None
 
 
 def _products(*rows):
@@ -55,6 +65,7 @@ MLBB_LOGO = ("MOBILE", "LEGENDS")
 
 
 def _mlbb(id, name):
+    """The regional Mobile Legends stores share one catalog."""
     return Game(id, name, MLBB_LOGO, MLBB_GRAD, "#3b82f6", "Diamonds", MLBB_PRODUCTS, server="text")
 
 
@@ -102,5 +113,6 @@ def get_game(game_id):
 
 
 def search_games(query):
+    """Case-insensitive name search; an empty query returns the whole catalog."""
     q = (query or "").strip().lower()
-    return [g for g in GAMES if q in g.name.lower()]
+    return [game for game in GAMES if q in game.name.lower()]

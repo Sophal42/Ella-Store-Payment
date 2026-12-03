@@ -1,70 +1,84 @@
-"""Order creation, lookup and admin management."""
+"""Order lifecycle: create, fetch, filter for the admin table, change status."""
 
-import uuid
+import secrets
 
 from ..db import get_db, now_iso
 from . import ValidationError, coupons, players
 
 PAY_METHODS = ("khqr", "wallet")
 
-# Order lifecycle. Revenue counts only PAID_STATUSES.
+# Accepted so the client gets a clear message instead of a generic error, but
+# there is no wallet balance table to debit yet.
+UNAVAILABLE_PAY_METHODS = {
+    "wallet": "Wallet payments are not available yet. Please pay with KHQR.",
+}
+
+# Every status an order can be moved to from the admin panel.
 STATUSES = ("pending_payment", "paid", "delivered", "cancelled", "refunded")
+# Revenue in the reports counts only these.
 PAID_STATUSES = ("paid", "delivered")
 
 
 def create(game, uid, server, product_index, pay, coupon=None):
+    """Price an order server-side, store it as pending, and return it."""
     uid, server = players.validate(game, uid, server)
 
-    try:
-        product = game.product(int(product_index))
-    except (TypeError, ValueError):
-        product = None
+    product = game.product(product_index)
     if product is None:
         raise ValidationError("Please choose a product")
-
     if pay not in PAY_METHODS:
         raise ValidationError("Choose a payment method")
+    if pay in UNAVAILABLE_PAY_METHODS:
+        raise ValidationError(UNAVAILABLE_PAY_METHODS[pay])
 
-    code, disc = coupons.redeem(coupon) if coupons.normalise(coupon) else (None, 0.0)
+    code, discount = coupons.redeem(coupon) if coupons.normalise(coupon) else (None, 0.0)
 
-    # Prices are always computed server-side; never trust the client total.
-    total = round(product.price * (1 - disc), 2)
-
-    if pay == "wallet":
-        raise ValidationError("Insufficient wallet balance")
+    # The catalog is the only source of price. A `total` in the request body is
+    # ignored on purpose.
+    total = round(product.price * (1 - discount), 2)
 
     order = {
-        "id": uuid.uuid4().hex[:12].upper(),
+        # 64 bits of entropy. The ID is the only key to GET /api/orders/<id>,
+        # which has no login, so it has to be unguessable.
+        "id": secrets.token_hex(8).upper(),
         "game_id": game.id,
         "player_id": uid,
         "server": server,
         "player_name": players.lookup_name(uid),
         "item": product.title,
         "subtotal": product.price,
-        "discount": disc,
+        "discount": discount,
         "total": total,
         "coupon": code,
         "pay_method": pay,
         "status": "pending_payment",
         "created_at": now_iso(),
     }
+
     db = get_db()
-    db.execute(
-        f"INSERT INTO orders ({', '.join(order)}) VALUES ({', '.join('?' * len(order))})",
-        list(order.values()),
-    )
+    columns = ", ".join(order)
+    placeholders = ", ".join("?" for _ in order)
+    db.execute(f"INSERT INTO orders ({columns}) VALUES ({placeholders})", tuple(order.values()))
     db.commit()
     return order
 
 
 def get(order_id):
-    row = get_db().execute("SELECT * FROM orders WHERE id = ?", (str(order_id).upper(),)).fetchone()
+    """One order by ID, or None. IDs are stored upper-case."""
+    row = get_db().execute(
+        "SELECT * FROM orders WHERE id = ?", (str(order_id).upper(),)
+    ).fetchone()
     return dict(row) if row else None
 
 
 def search(status=None, game_id=None, q=None, page=1, per_page=20):
-    """Filtered, newest-first page of orders. Returns (rows, total_count)."""
+    """Newest-first page of orders matching the filters.
+
+    Returns (rows, total) - the total is what the pager needs, the rows are
+    what the table shows.
+    """
     where, args = [], []
+
     if status:
         where.append("status = ?")
         args.append(status)
@@ -72,22 +86,27 @@ def search(status=None, game_id=None, q=None, page=1, per_page=20):
         where.append("game_id = ?")
         args.append(game_id)
     if q:
+        needle = q.strip()
         where.append("(id LIKE ? OR player_id LIKE ? OR player_name LIKE ?)")
-        args += [f"%{q.strip().upper()}%", f"%{q.strip()}%", f"%{q.strip()}%"]
+        # Order IDs are upper-case, but a customer will type anything.
+        args += [f"%{needle.upper()}%", f"%{needle}%", f"%{needle}%"]
+
     clause = f"WHERE {' AND '.join(where)}" if where else ""
 
     db = get_db()
     total = db.execute(f"SELECT COUNT(*) FROM orders {clause}", args).fetchone()[0]
     rows = db.execute(
         f"SELECT * FROM orders {clause} ORDER BY created_at DESC, id LIMIT ? OFFSET ?",
-        args + [per_page, (max(page, 1) - 1) * per_page],
+        (*args, per_page, (max(page, 1) - 1) * per_page),
     ).fetchall()
-    return [dict(r) for r in rows], total
+    return [dict(row) for row in rows], total
 
 
 def update_status(order_id, status):
+    """Move an order to a new status. Raises ValidationError if it cannot."""
     if status not in STATUSES:
         raise ValidationError("Unknown status")
+
     db = get_db()
     cur = db.execute("UPDATE orders SET status = ? WHERE id = ?", (status, str(order_id).upper()))
     db.commit()

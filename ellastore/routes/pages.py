@@ -1,24 +1,26 @@
-"""HTML pages."""
+"""Storefront pages."""
 
 from flask import Blueprint, abort, jsonify, render_template, request
 
 from .. import content
-from ..catalog import all_games, get_game
+from ..catalog import get_game, search_games
 
 bp = Blueprint("pages", __name__)
 
 
-@bp.route("/")
+@bp.get("/")
 def home():
-    q = request.args.get("q", "").strip()
-    games = all_games()
-    if q:
-        games = [g for g in games if q.lower() in g.name.lower()]
-    return render_template("pages/home.html", games=games, query=q,
-                           features=content.FEATURES, slides=content.SLIDES)
+    query = request.args.get("q", "").strip()
+    return render_template(
+        "pages/home.html",
+        games=search_games(query),
+        query=query,
+        features=content.FEATURES,
+        slides=content.SLIDES,
+    )
 
 
-@bp.route("/game/<game_id>")
+@bp.get("/game/<game_id>")
 def topup(game_id):
     game = get_game(game_id)
     if game is None:
@@ -28,6 +30,8 @@ def topup(game_id):
 
 @bp.app_errorhandler(404)
 def not_found(_err):
+    # The JS client always parses JSON, so API 404s must not fall through to
+    # the HTML error page.
     if request.path.startswith("/api/"):
         return jsonify({"ok": False, "error": "Not found"}), 404
     return render_template("pages/404.html"), 404

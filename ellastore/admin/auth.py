@@ -1,4 +1,9 @@
-"""Admin login, session guard and CSRF protection."""
+"""Admin login, session guard and CSRF protection.
+
+One admin account, credentials in `instance/config.py`. That is a deliberate
+scope choice for a single-operator store: no user table, no password reset, no
+roles. Everything here is about not leaking the one session.
+"""
 
 import hmac
 import secrets
@@ -12,6 +17,7 @@ from . import bp
 
 
 def login_required(view):
+    """Send anonymous visitors to the login page, remembering where they were."""
     @wraps(view)
     def wrapped(*args, **kwargs):
         if not session.get("admin"):
@@ -20,8 +26,8 @@ def login_required(view):
     return wrapped
 
 
-# ---------------------------------------------------------------- CSRF
 def csrf_token():
+    """This session's token, created on first use."""
     if "csrf" not in session:
         session["csrf"] = secrets.token_urlsafe(32)
     return session["csrf"]
@@ -34,15 +40,17 @@ def inject_csrf():
 
 @bp.before_request
 def check_csrf():
-    if request.method == "POST":
-        sent = request.form.get("csrf_token", "")
-        if not hmac.compare_digest(sent, session.get("csrf", "")):
-            abort(400, "Invalid CSRF token")
+    """Every POST must carry the token rendered into the form."""
+    if request.method != "POST":
+        return None
+    sent = request.form.get("csrf_token", "")
+    if not hmac.compare_digest(sent, session.get("csrf", "")):
+        abort(400, "Invalid CSRF token")
+    return None
 
 
-# ---------------------------------------------------------------- views
 def _safe_next(target):
-    """Only allow redirects back into the admin panel."""
+    """Only redirect back inside /admin - never to another origin."""
     parsed = urlparse(target or "")
     if not parsed.netloc and not parsed.scheme and parsed.path.startswith("/admin"):
         return target
@@ -59,14 +67,15 @@ def login():
         password = request.form.get("password", "")
         user_ok = hmac.compare_digest(username, current_app.config.get("ADMIN_USERNAME", "admin"))
         pass_ok = check_password_hash(current_app.config["ADMIN_PASSWORD_HASH"], password)
+
         if user_ok and pass_ok:
             session.clear()
             session["admin"] = username
-            # Rotate the CSRF token on privilege change: session.clear() drops
-            # the pre-login token, and every later form needs a fresh one.
+            # clear() dropped the pre-login token, so the next form needs a new one.
             session["csrf"] = secrets.token_urlsafe(32)
             session.permanent = True
             return redirect(_safe_next(request.args.get("next")))
+
         flash("Invalid username or password", "error")
 
     return render_template("admin/login.html")

@@ -15,10 +15,12 @@ from .db import get_db
 from .services import players
 from .services.orders import STATUSES
 
-# Relative order volume per game and status mix for demo data.
-DEMO_POPULARITY = {"mlbb": 30, "freefire": 20, "pubg": 12, "genshin": 10, "bloodstrike": 8, "hok": 6, "magicchess": 5}
+# Relative order volume per game, and the status mix for demo data.
+DEMO_POPULARITY = {"mlbb": 30, "freefire": 20, "pubg": 12, "genshin": 10,
+                   "bloodstrike": 8, "hok": 6, "magicchess": 5}
 DEMO_STATUS_MIX = {"delivered": 55, "paid": 15, "pending_payment": 18, "cancelled": 8, "refunded": 4}
-assert set(DEMO_STATUS_MIX) <= set(STATUSES)
+
+assert set(DEMO_STATUS_MIX) <= set(STATUSES), "demo status mix drifted from orders.STATUSES"
 
 
 @click.command("init-admin")
@@ -27,11 +29,11 @@ assert set(DEMO_STATUS_MIX) <= set(STATUSES)
 def init_admin(username, password):
     """Write admin credentials and a SECRET_KEY to instance/config.py."""
     path = os.path.join(current_app.instance_path, "config.py")
-    with open(path, "w", encoding="utf-8") as f:
-        f.write("# Local secrets - do not commit (instance/ is gitignored)\n")
-        f.write(f"SECRET_KEY = {secrets.token_hex(32)!r}\n")
-        f.write(f"ADMIN_USERNAME = {username!r}\n")
-        f.write(f"ADMIN_PASSWORD_HASH = {generate_password_hash(password)!r}\n")
+    with open(path, "w", encoding="utf-8") as handle:
+        handle.write("# Local secrets - gitignored, never commit this file\n")
+        handle.write(f"SECRET_KEY = {secrets.token_hex(32)!r}\n")
+        handle.write(f"ADMIN_USERNAME = {username!r}\n")
+        handle.write(f"ADMIN_PASSWORD_HASH = {generate_password_hash(password)!r}\n")
     click.echo(f"Admin '{username}' saved to {path}. Restart the server to apply.")
 
 
@@ -42,29 +44,42 @@ def seed_demo(count, days):
     """Insert random demo orders and subscribers (development only)."""
     rng = random.Random()
     games = all_games()
-    popularity = [DEMO_POPULARITY.get(g.id, 3) for g in games]
+    weights = [DEMO_POPULARITY.get(game.id, 3) for game in games]
     statuses, status_weights = zip(*DEMO_STATUS_MIX.items())
     now = datetime.now(timezone.utc)
     db = get_db()
+
     for _ in range(count):
-        game = rng.choices(games, weights=popularity)[0]
+        game = rng.choices(games, weights=weights)[0]
         product = rng.choice(game.products)
         uid = str(rng.randint(10_000_000, 999_999_999))
-        disc = 0.10 if rng.random() < 0.15 else 0.0
+        discount = 0.10 if rng.random() < 0.15 else 0.0
         created = now - timedelta(days=rng.random() * days)
+
+        if game.server == "text":
+            server = str(rng.randint(1000, 9999))
+        elif game.servers:
+            server = rng.choice(game.servers)
+        else:
+            server = None
+
         db.execute(
-            """INSERT INTO orders (id, game_id, player_id, server, player_name, item, subtotal, discount,
-                                   total, coupon, pay_method, status, created_at)
+            """INSERT INTO orders (id, game_id, player_id, server, player_name, item, subtotal,
+                                   discount, total, coupon, pay_method, status, created_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (uuid.uuid4().hex[:12].upper(), game.id, uid,
-             str(rng.randint(1000, 9999)) if game.server == "text" else (rng.choice(game.servers) if game.servers else None),
-             players.lookup_name(uid), product.title, product.price, disc,
-             round(product.price * (1 - disc), 2), "ELLA10" if disc else None, "khqr",
-             rng.choices(statuses, weights=status_weights)[0], created.isoformat(timespec="seconds")),
+            (uuid.uuid4().hex[:12].upper(), game.id, uid, server, players.lookup_name(uid),
+             product.title, product.price, discount, round(product.price * (1 - discount), 2),
+             "ELLA10" if discount else None, "khqr",
+             rng.choices(statuses, weights=status_weights)[0],
+             created.isoformat(timespec="seconds")),
         )
-    for i in range(12):
-        db.execute("INSERT OR IGNORE INTO subscribers (email, created_at) VALUES (?, ?)",
-                   (f"demo{i + 1}@example.com", (now - timedelta(days=rng.random() * days)).isoformat(timespec="seconds")))
+
+    for index in range(12):
+        db.execute(
+            "INSERT OR IGNORE INTO subscribers (email, created_at) VALUES (?, ?)",
+            (f"demo{index + 1}@example.com", (now - timedelta(days=rng.random() * days)).isoformat(timespec="seconds")),
+        )
+
     db.commit()
     click.echo(f"Inserted {count} demo orders and 12 demo subscribers.")
 

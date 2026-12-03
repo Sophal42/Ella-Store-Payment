@@ -1,4 +1,9 @@
-"""SQLite connection handling."""
+"""Database access.
+
+One SQLite connection per request, opened lazily and closed by the app
+teardown hook. The schema is small, so it lives here instead of a migrations
+tool.
+"""
 
 import sqlite3
 from datetime import datetime, timezone
@@ -7,31 +12,40 @@ from flask import current_app, g
 
 SCHEMA = """
 CREATE TABLE IF NOT EXISTS orders (
-    id TEXT PRIMARY KEY,
-    game_id TEXT NOT NULL,
-    player_id TEXT NOT NULL,
-    server TEXT,
+    id          TEXT PRIMARY KEY,
+    game_id     TEXT NOT NULL,
+    player_id   TEXT NOT NULL,
+    server      TEXT,
     player_name TEXT,
-    item TEXT NOT NULL,
-    subtotal REAL NOT NULL,
-    discount REAL NOT NULL,
-    total REAL NOT NULL,
-    coupon TEXT,
-    pay_method TEXT NOT NULL,
-    status TEXT NOT NULL,
-    created_at TEXT NOT NULL
+    item        TEXT NOT NULL,
+    subtotal    REAL NOT NULL,
+    discount    REAL NOT NULL,
+    total       REAL NOT NULL,
+    coupon      TEXT,
+    pay_method  TEXT NOT NULL,
+    status      TEXT NOT NULL,
+    created_at  TEXT NOT NULL
 );
+
+-- The admin table and dashboard both sort and filter on these.
+CREATE INDEX IF NOT EXISTS orders_created_at ON orders (created_at DESC);
+CREATE INDEX IF NOT EXISTS orders_status ON orders (status);
+
 CREATE TABLE IF NOT EXISTS subscribers (
-    email TEXT PRIMARY KEY,
+    email      TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
 );
 """
 
 
 def get_db():
+    """The connection for this request, opened on first use."""
     if "db" not in g:
-        g.db = sqlite3.connect(current_app.config["DATABASE"])
-        g.db.row_factory = sqlite3.Row
+        conn = sqlite3.connect(current_app.config["DATABASE"], timeout=5)
+        conn.row_factory = sqlite3.Row
+        # WAL lets a reader (admin page) run while a write (new order) commits.
+        conn.execute("PRAGMA journal_mode = WAL")
+        g.db = conn
     return g.db
 
 
@@ -52,4 +66,5 @@ def init_app(app):
 
 
 def now_iso():
+    """UTC timestamp, second precision - sorts correctly as a string."""
     return datetime.now(timezone.utc).isoformat(timespec="seconds")

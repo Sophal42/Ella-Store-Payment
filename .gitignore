@@ -2,3 +2,8 @@ __pycache__/
 *.pyc
 .venv/
 .pytest_cache/
+
+# Flask instance folder: runtime secrets (config.py) and the SQLite database.
+# Recreate config.py with `flask --app ellastore init-admin` and the database
+# with `flask --app ellastore seed-demo`.
+instance/

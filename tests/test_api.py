@@ -35,8 +35,26 @@ def test_order_uses_server_price_and_discount(client):
 
 def test_order_validation(client):
     assert post(client, "/api/orders", game_id="pubg", uid="888888", item=99, pay="khqr")[1]["error"] == "Please choose a product"
-    assert post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="wallet")[1]["error"] == "Insufficient wallet balance"
+    assert post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="wallet")[1]["error"] == (
+        "Wallet payments are not available yet. Please pay with KHQR.")
+    assert post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="bank")[1]["error"] == "Choose a payment method"
     assert post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="khqr", coupon="BAD")[1]["error"] == "Invalid coupon code"
+
+
+def test_rejected_order_is_not_stored(client, app):
+    from ellastore.services import orders
+
+    post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="wallet")
+    with app.app_context():
+        assert orders.search()[1] == 0
+
+
+def test_order_id_is_hard_to_guess(client):
+    first = post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="khqr")[1]["order"]["id"]
+    second = post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="khqr")[1]["order"]["id"]
+    # 8 random bytes hex-encoded; the ID doubles as the receipt lookup key.
+    assert len(first) == 16 and first.isupper() and all(c in "0123456789ABCDEF" for c in first)
+    assert first != second
 
 
 def test_subscribe(client):

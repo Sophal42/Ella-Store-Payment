@@ -1,5 +1,9 @@
-"""Business logic, independent of HTTP."""
+"""Business logic.
+
+Only `ratelimit` touches Flask; everything else here is plain Python so the
+rules can be unit-tested and reused without an HTTP request.
+"""
 
 
 class ValidationError(Exception):
-    """Raised when user input is invalid; the message is safe to show."""
+    """Bad user input. The message is safe to show the customer verbatim."""

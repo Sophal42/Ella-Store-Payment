@@ -8,43 +8,64 @@ from werkzeug.security import generate_password_hash
 
 from . import cli, content, db
 from .catalog import all_games
+from .services import ratelimit
 
 
 def create_app(test_config=None):
     app = Flask(__name__, instance_relative_config=True)
     app.config.from_mapping(
+        # Overridden by instance/config.py (see `flask --app ellastore init-admin`).
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
         DATABASE=os.environ.get("TOPUP_DB") or os.path.join(app.instance_path, "topup.db"),
         ADMIN_USERNAME="admin",
-        # Default login admin / admin123; override with `flask --app ellastore init-admin`
         ADMIN_PASSWORD_HASH=generate_password_hash("admin123"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
+        # Per-route limits for the JSON API live in services/ratelimit.py.
+        RATELIMIT_ENABLED=True,
     )
-    # Local secrets (SECRET_KEY, admin credentials) written by `init-admin`.
+
+    # Local secrets written by `init-admin`. Missing on a fresh clone, which is
+    # why the call is silent and the defaults above exist.
     app.config.from_pyfile("config.py", silent=True)
     if test_config:
         app.config.update(test_config)
+
     os.makedirs(app.instance_path, exist_ok=True)
+    # The API returns game objects keyed by hand; keep the field order stable.
     app.json.sort_keys = False
 
     db.init_app(app)
     cli.init_app(app)
+    ratelimit.init_app(app)
 
     from .admin import bp as admin_bp
     from .routes import api, pages
+
     app.register_blueprint(pages.bp)
     app.register_blueprint(api.bp)
     app.register_blueprint(admin_bp)
 
-    app.add_template_filter(lambda n: f"${n:,.2f}", "money")
-    app.add_template_filter(lambda s: datetime.fromisoformat(s).strftime("%d %b %Y, %H:%M"), "datetime")
-    app.add_template_filter(lambda s: (s or "").replace("_", " ").capitalize(), "humanize")
+    _register_template_helpers(app)
+    return app
+
+
+def _register_template_helpers(app):
+    """Filters and globals shared by the storefront and the admin templates."""
+    app.add_template_filter(lambda amount: f"${amount:,.2f}", "money")
+    app.add_template_filter(_format_datetime, "datetime")
+    app.add_template_filter(lambda value: (value or "").replace("_", " ").capitalize(), "humanize")
 
     @app.context_processor
-    def inject_globals():
-        # Available in every template (header menu, footer, etc.)
+    def inject_store():
+        # Used by the header menu and footer on every page.
         return {"store": content.STORE, "nav_games": all_games()}
 
-    return app
+
+def _format_datetime(value):
+    """UTC ISO string from the database -> '03 Dec 2026, 15:23'."""
+    try:
+        return datetime.fromisoformat(value).strftime("%d %b %Y, %H:%M")
+    except (TypeError, ValueError):
+        return ""
