@@ -115,10 +115,13 @@ function initTopup(root) {
   const payLabel = payButton.textContent;
   const grid = $('.topup-grid', root);
   const receipt = $('[data-receipt]', root);
+  const payPanel = receipt ? $('[data-pay-panel]', receipt) : null;
+  const paidNote = receipt ? $('[data-paid]', receipt) : null;
 
   let verified = false;
   let discount = 0;
   let coupon = '';
+  let payment = null;
 
   const selectedProduct = () => $('input[name="product"]:checked', root);
 
@@ -166,7 +169,7 @@ function initTopup(root) {
     $('[data-receipt-id]', receipt).textContent = '#' + order.id;
     $('[data-receipt-item]', receipt).textContent = order.item;
     $('[data-receipt-total]', receipt).textContent = money(order.total);
-    $('[data-receipt-status]', receipt).textContent = order.status.replace(/_/g, ' ');
+    setReceiptStatus(order.status);
 
     if (grid) grid.hidden = true;
     receipt.hidden = false;
@@ -175,11 +178,39 @@ function initTopup(root) {
     return true;
   }
 
+  function setReceiptStatus(status) {
+    $('[data-receipt-status]', receipt).textContent = status.replace(/_/g, ' ');
+  }
+
+  /** Ask the server for a payment intent and show the QR it hands back. */
+  async function startPayment(order) {
+    if (!payPanel) return;
+
+    payment = null;
+    payPanel.hidden = true;
+    if (paidNote) paidNote.hidden = true;
+
+    const res = await api(`/api/orders/${order.id}/payment`, {});
+    if (!res.ok) {
+      toast(res.error);
+      return;
+    }
+
+    payment = res.payment;
+    $('[data-qr]', payPanel).textContent = payment.qr;
+    $('[data-pay-amount]', payPanel).textContent = money(payment.amount);
+    payPanel.hidden = false;
+  }
+
   /** Bring the empty form back for a second order on the same game. */
   function resetForm() {
     if (grid) grid.hidden = false;
     receipt.hidden = true;
     setPayBusy(false);
+
+    payment = null;
+    if (payPanel) payPanel.hidden = true;
+    if (paidNote) paidNote.hidden = true;
 
     $$('input[name="product"]', root).forEach(input => { input.checked = false; });
     coupon = '';
@@ -290,12 +321,35 @@ function initTopup(root) {
       if (!showReceipt(res.order)) {
         setPayBusy(false);
         toast(`Order #${res.order.id} created - ${money(res.order.total)}`, 5000);
+        return;
       }
+      startPayment(res.order);
       return;
     }
 
     setPayBusy(false);
     toast(res.error);
+  });
+
+  // Demo only: stands in for the bank calling our webhook back.
+  $('[data-simulate]', root)?.addEventListener('click', async event => {
+    if (!payment) return;
+
+    const button = event.currentTarget;
+    button.disabled = true;
+    const res = await api(`/api/payments/${payment.id}/demo-confirm`, {});
+    button.disabled = false;
+
+    if (!res.ok) {
+      toast(res.error);
+      return;
+    }
+
+    payment = null;
+    payPanel.hidden = true;
+    setReceiptStatus(res.order.status);
+    if (paidNote) paidNote.hidden = false;
+    toast('Payment received. Your top-up is on the way.', 4000);
   });
 
   if (receipt) {

@@ -89,7 +89,19 @@
       <div><dt>Status</dt><dd data-receipt-status></dd></div>
     </dl>
 
-    <p class="fineprint">The payment gateway is not connected yet, so this order is saved as pending payment.</p>
+    <section class="pay-panel" data-pay-panel hidden>
+      <p class="pay-lead">Scan this code with any Bakong-supported app.</p>
+      <pre class="pay-qr mono" data-qr aria-label="Payment QR code"></pre>
+      <p class="pay-amount">Amount due <strong data-pay-amount></strong></p>
+      {% if payment_demo %}
+      <button type="button" class="btn ghost" data-simulate>I have paid (demo)</button>
+      <p class="fineprint">Demo mode: the button fakes the bank's confirmation.</p>
+      {% else %}
+      <p class="fineprint">Waiting for the bank to confirm your payment.</p>
+      {% endif %}
+    </section>
+
+    <p class="pay-done" data-paid hidden>Payment received. We are delivering your top-up.</p>
 
     <div class="receipt-actions">
       <button type="button" class="btn ghost" data-new-order>Top up again</button>

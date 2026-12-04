@@ -134,6 +134,10 @@ For demos, `POST /api/payments/<id>/demo-confirm` builds exactly that signed eve
 through the same handler. Set `PAYMENT_DEMO=0` (or `PAYMENT_DEMO = False` in `instance/config.py`)
 to remove the endpoint before showing the app to anyone outside the classroom.
 
+The storefront uses it: after an order is created the receipt asks for a payment intent, renders the
+QR payload and the amount due, and - while `PAYMENT_DEMO` is on - shows an "I have paid" button that
+lands on `demo-confirm`. With demo mode off the panel simply waits for the provider's callback.
+
 To use a real provider: put its signing key in `PAYMENT_SECRET`, replace the payload built in
 `services/payments.py:start`, and point the provider's callback URL at `/api/payments/webhook`.
 

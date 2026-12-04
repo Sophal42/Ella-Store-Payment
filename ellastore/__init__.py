@@ -3,7 +3,7 @@
 import os
 from datetime import datetime, timedelta
 
-from flask import Flask
+from flask import Flask, current_app
 from werkzeug.security import generate_password_hash
 
 from . import cli, content, db
@@ -65,8 +65,12 @@ def _register_template_helpers(app):
 
     @app.context_processor
     def inject_store():
-        # Used by the header menu and footer on every page.
-        return {"store": content.STORE, "nav_games": all_games()}
+        # Used by the header menu, the footer, and the receipt's demo button.
+        return {
+            "store": content.STORE,
+            "nav_games": all_games(),
+            "payment_demo": current_app.config.get("PAYMENT_DEMO", True),
+        }
 
 
 def _format_datetime(value):
