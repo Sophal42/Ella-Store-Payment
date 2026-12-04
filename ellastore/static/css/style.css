@@ -639,6 +639,27 @@ input:focus, select:focus { border-color: var(--brand); background: #fff; }
 }
 .pay-done[hidden] { display: none; }
 
+/* ---------- order receipt page ---------- */
+.order-page { margin-top: 24px; }
+
+.pill {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: #eef2ff;
+  color: #3730a3;
+  font-size: 12px;
+  font-weight: 600;
+}
+.pill-pending_payment { background: #fef3c7; color: #92400e; }
+.pill-paid,
+.pill-delivered { background: #ecfdf5; color: #047857; }
+.pill-cancelled { background: #f3f4f6; color: #4b5563; }
+.pill-refunded { background: #fee2e2; color: #991b1b; }
+
+.order-hint { margin: 4px 0 16px; font-size: 13px; color: var(--muted); line-height: 1.5; }
+.order-hint.ok { color: #047857; font-weight: 600; }
+
 /* ---------- accessibility ---------- */
 .skip-link {
   position: absolute;

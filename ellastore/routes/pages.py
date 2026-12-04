@@ -4,6 +4,7 @@ from flask import Blueprint, abort, jsonify, render_template, request
 
 from .. import content
 from ..catalog import get_game, search_games
+from ..services import orders, payments
 
 bp = Blueprint("pages", __name__)
 
@@ -26,6 +27,23 @@ def topup(game_id):
     if game is None:
         abort(404)
     return render_template("pages/topup.html", game=game)
+
+
+@bp.get("/order/<order_id>")
+def order_receipt(order_id):
+    """The customer's own view of an order, days after they paid.
+
+    The order id is the only credential (64 bits), which is what makes a
+    bookmarkable receipt link possible without customer accounts.
+    """
+    order = orders.get(order_id)
+    if order is None:
+        abort(404)
+    return render_template(
+        "pages/order.html",
+        order=order,
+        payment=payments.latest_for_order(order["id"]),
+    )
 
 
 @bp.app_errorhandler(404)

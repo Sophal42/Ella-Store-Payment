@@ -64,6 +64,7 @@ Server-rendered Jinja templates with plain CSS and one JS module - no build step
 | `templates/base.html` | store layout: header, search, game menu, footer, toast |
 | `templates/pages/home.html` | hero + game grid; search is server-side via `?q=` |
 | `templates/pages/topup.html` | player check, product picker, payment method, coupon, totals |
+| `templates/pages/order.html` | the customer's own receipt at `/order/<id>` |
 | `templates/pages/404.html` | not-found page |
 | `templates/admin/base.html` | admin shell with sidebar, flashes and logout |
 | `templates/admin/components.html` | macros: `status_badge`, `orders_table`, `pagination` |
@@ -137,6 +138,11 @@ to remove the endpoint before showing the app to anyone outside the classroom.
 The storefront uses it: after an order is created the receipt asks for a payment intent, renders the
 QR payload and the amount due, and - while `PAYMENT_DEMO` is on - shows an "I have paid" button that
 lands on `demo-confirm`. With demo mode off the panel simply waits for the provider's callback.
+
+Every order also has a page of its own at `/order/<id>` - the order number in the receipt links to
+it. It shows the item, player ID, totals, a status pill and when the payment settled, so a customer
+can bookmark it and check back later without an account. The id is the only credential, which is why
+it is 64 bits long.
 
 To use a real provider: put its signing key in `PAYMENT_SECRET`, replace the payload built in
 `services/payments.py:start`, and point the provider's callback URL at `/api/payments/webhook`.

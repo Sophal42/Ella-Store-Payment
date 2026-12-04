@@ -44,6 +44,15 @@ def get(payment_id):
     return dict(row) if row else None
 
 
+def latest_for_order(order_id):
+    """The most recent intent for an order, for the customer's receipt page."""
+    row = get_db().execute(
+        "SELECT * FROM payments WHERE order_id = ? ORDER BY created_at DESC, id LIMIT 1",
+        (str(order_id).upper(),),
+    ).fetchone()
+    return dict(row) if row else None
+
+
 def start(order_id):
     """Create a pending intent for an order, or hand back the existing one.
 

@@ -166,7 +166,9 @@ function initTopup(root) {
   function showReceipt(order) {
     if (!receipt) return false;
 
-    $('[data-receipt-id]', receipt).textContent = '#' + order.id;
+    const idLink = $('[data-receipt-id]', receipt);
+    idLink.textContent = '#' + order.id;
+    idLink.href = `/order/${order.id}`;
     $('[data-receipt-item]', receipt).textContent = order.item;
     $('[data-receipt-total]', receipt).textContent = money(order.total);
     setReceiptStatus(order.status);

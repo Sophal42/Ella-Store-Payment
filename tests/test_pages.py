@@ -31,3 +31,37 @@ def test_demo_button_is_gone_when_a_real_gateway_is_configured(tmp_path):
     html = app.test_client().get("/game/pubg").get_data(as_text=True)
     assert "data-pay-panel" in html
     assert "data-simulate" not in html
+
+
+def place_order(client):
+    return client.post("/api/orders", json={
+        "game_id": "pubg", "uid": "888888", "item": 1, "pay": "khqr",
+    }).get_json()["order"]
+
+
+def test_order_receipt_shows_the_order(client):
+    order = place_order(client)
+    r = client.get(f"/order/{order['id']}")
+
+    assert r.status_code == 200
+    html = r.get_data(as_text=True)
+    assert order["id"] in html
+    assert "325 UC" in html
+    assert "$4.99" in html
+    assert "Pending payment" in html
+
+
+def test_order_receipt_shows_that_it_was_paid(client):
+    order = place_order(client)
+    payment = client.post(f"/api/orders/{order['id']}/payment").get_json()["payment"]
+    client.post(f"/api/payments/{payment['id']}/demo-confirm")
+
+    html = client.get(f"/order/{order['id']}").get_data(as_text=True)
+    assert "Paid on" in html
+    assert "Pending payment" not in html
+
+
+def test_unknown_order_receipt_is_404(client):
+    r = client.get("/order/NOPE")
+    assert r.status_code == 404
+    assert "Page not found" in r.get_data(as_text=True)

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block title %}Order #{{ order.id }} - ELLASTORE{% endblock %}
+
+{% block content %}
+<section class="card receipt order-page">
+  <p class="receipt-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
+
+  <h1 class="receipt-title" tabindex="-1">Order <span class="mono">#{{ order.id }}</span></h1>
+  <p class="receipt-sub">{{ order.created_at|datetime }} UTC</p>
+
+  <dl>
+    <div><dt>Game</dt><dd>{{ order.game_id|game_name }}</dd></div>
+    <div><dt>Product</dt><dd>{{ order.item }}</dd></div>
+    <div>
+      <dt>Player ID</dt>
+      <dd class="mono">{{ order.player_id }}{% if order.server %} &middot; {{ order.server }}{% endif %}</dd>
+    </div>
+    <div><dt>Subtotal</dt><dd>{{ order.subtotal|money }}</dd></div>
+    {% if order.coupon %}
+    <div><dt>Coupon</dt><dd>{{ order.coupon }} &middot; -{{ (order.discount * 100)|round|int }}%</dd></div>
+    {% endif %}
+    <div class="grand"><dt>Total</dt><dd>{{ order.total|money }}</dd></div>
+    <div><dt>Status</dt><dd><span class="pill pill-{{ order.status }}">{{ order.status|humanize }}</span></dd></div>
+  </dl>
+
+  {% if payment and payment.status == 'paid' and payment.paid_at %}
+  <p class="order-hint ok">Paid on {{ payment.paid_at|datetime }} UTC.</p>
+  {% elif order.status == 'pending_payment' %}
+  <p class="order-hint">
+    Waiting for payment. <a href="{{ url_for('pages.topup', game_id=order.game_id) }}">Open the {{ order.game_id|game_name }} top-up</a>
+    to pay.
+  </p>
+  {% elif order.status in ('paid', 'delivered') %}
+  <p class="order-hint ok">Payment received. We are delivering to your player ID.</p>
+  {% elif order.status == 'cancelled' %}
+  <p class="order-hint">This order was cancelled, so nothing was charged.</p>
+  {% elif order.status == 'refunded' %}
+  <p class="order-hint">This order was refunded. The money may take a few days to show on your statement.</p>
+  {% endif %}
+
+  <div class="receipt-actions">
+    <a class="btn primary" href="{{ url_for('pages.home') }}">Back to games</a>
+  </div>
+</section>
+{% endblock %}
