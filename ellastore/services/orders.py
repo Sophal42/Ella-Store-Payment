@@ -72,6 +72,7 @@ def create(game, uid, server, product_index, pay, coupon=None):
     placeholders = ", ".join("?" for _ in order)
     db.execute(f"INSERT INTO orders ({columns}) VALUES ({placeholders})", tuple(order.values()))
     db.commit()
+    record_event(order["id"], order["status"], actor="customer", note="Order created")
     return order
 
 
@@ -114,7 +115,30 @@ def search(status=None, game_id=None, q=None, page=1, per_page=20):
     return [dict(row) for row in rows], total
 
 
-def update_status(order_id, status):
+def record_event(order_id, status, actor=None, note=None):
+    """Append to an order's history.
+
+    Tiny rows, but the only way to answer "when did this change and who did
+    it" once a customer disputes a cancellation.
+    """
+    db = get_db()
+    db.execute(
+        "INSERT INTO order_events (order_id, status, actor, note, created_at) VALUES (?, ?, ?, ?, ?)",
+        (str(order_id).upper(), status, actor, note, now_iso()),
+    )
+    db.commit()
+
+
+def events(order_id):
+    """An order's history, oldest first."""
+    rows = get_db().execute(
+        "SELECT * FROM order_events WHERE order_id = ? ORDER BY id",
+        (str(order_id).upper(),),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def update_status(order_id, status, actor=None, note=None):
     """Move an order to a new status. Raises ValidationError if it cannot."""
     if status not in STATUSES:
         raise ValidationError("Unknown status")
@@ -131,6 +155,11 @@ def update_status(order_id, status):
             f"cannot be marked as {status.replace('_', ' ')}"
         )
 
+    if status == current:
+        # Re-saving the same status is a no-op, not a history entry.
+        return
+
     db = get_db()
     db.execute("UPDATE orders SET status = ? WHERE id = ?", (status, order["id"]))
     db.commit()
+    record_event(order["id"], status, actor=actor, note=note)

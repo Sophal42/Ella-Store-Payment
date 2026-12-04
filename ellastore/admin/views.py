@@ -4,7 +4,7 @@ import csv
 import io
 import math
 
-from flask import Response, abort, flash, redirect, render_template, request, url_for
+from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
 from ..catalog import all_games, get_game
 from ..services import ValidationError, orders, reports, subscribers
@@ -88,6 +88,7 @@ def order_detail(order_id):
         order=order,
         game=get_game(order["game_id"]),
         statuses=orders.STATUSES,
+        events=orders.events(order["id"]),
     )
 
 
@@ -95,8 +96,9 @@ def order_detail(order_id):
 @login_required
 def order_status(order_id):
     status = request.form.get("status")
+    note = (request.form.get("note") or "").strip() or None
     try:
-        orders.update_status(order_id, status)
+        orders.update_status(order_id, status, actor=session.get("admin"), note=note)
         flash(f"Order {order_id} marked as {status.replace('_', ' ')}", "success")
     except ValidationError as err:
         flash(str(err), "error")

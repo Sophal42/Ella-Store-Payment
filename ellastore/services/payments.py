@@ -16,7 +16,7 @@ import secrets
 
 from ..db import get_db, now_iso
 from . import ValidationError
-from .orders import PAID_STATUSES, get as get_order
+from .orders import PAID_STATUSES, get as get_order, record_event
 
 PAYMENT_STATUSES = ("pending", "paid", "failed")
 
@@ -145,4 +145,5 @@ def handle(body, signature, secret):
     )
     db.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order["id"],))
     db.commit()
+    record_event(order["id"], "paid", actor="payment", note=f"Payment {payment['id']} confirmed")
     return get_order(order["id"])

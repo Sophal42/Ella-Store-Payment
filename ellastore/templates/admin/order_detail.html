@@ -35,8 +35,32 @@
         {{ status_badge(s) }}
       </label>
       {%- endfor %}
+      <label class="field-label" for="note">Note (optional)</label>
+      <input id="note" name="note" type="text" maxlength="200" placeholder="e.g. bank transfer ref 8821">
       <button class="btn primary" type="submit">Save status</button>
     </form>
   </section>
 </div>
+
+<section class="card">
+  <header class="card-head"><h2>History</h2></header>
+  <ol class="timeline">
+    {%- for event in events %}
+    <li>
+      <span class="timeline-dot timeline-{{ event.status }}" aria-hidden="true"></span>
+      <div class="timeline-body">
+        <p class="timeline-title">
+          {{ status_badge(event.status) }}
+          <span class="muted">{{ event.created_at|datetime }} UTC</span>
+        </p>
+        <p class="timeline-meta">
+          {{ event.actor or 'system' }}{% if event.note %} &middot; {{ event.note }}{% endif %}
+        </p>
+      </div>
+    </li>
+    {%- else %}
+    <li><p class="muted">Nothing recorded for this order yet.</p></li>
+    {%- endfor %}
+  </ol>
+</section>
 {% endblock %}

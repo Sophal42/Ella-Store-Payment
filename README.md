@@ -22,6 +22,10 @@ py -m venv .venv
 Open http://127.0.0.1:5000/admin and sign in with the default login **admin / admin123**.
 To change it, run `init-admin` and restart the server.
 
+Every order page carries a history: creation and each status change are appended to `order_events`
+with a timestamp, the actor (`customer`, `admin`, `payment`, `demo`) and an optional note you can type
+when saving a new status. That is what a dispute turns on, so it is append-only - nothing rewrites it.
+
 ## Security notes
 
 - **Secrets stay out of git.** `instance/config.py` (SECRET_KEY, admin username + password hash) is

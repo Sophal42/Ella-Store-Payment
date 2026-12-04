@@ -160,3 +160,41 @@ def test_delivered_order_can_be_refunded_but_not_unpaid(client, app):
     client.post(f"/admin/orders/{order['id']}/status", data={"status": "refunded", "csrf_token": token})
     with app.app_context():
         assert orders.get(order["id"])["status"] == "refunded"
+
+
+def test_history_records_creation_and_each_change(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "paid", "note": "bank ref 8821", "csrf_token": token})
+
+    with app.app_context():
+        history = orders.events(order["id"])
+
+    assert [event["status"] for event in history] == ["pending_payment", "paid"]
+    assert history[0]["actor"] == "customer"
+    assert history[1]["actor"] == "admin"
+    assert history[1]["note"] == "bank ref 8821"
+
+
+def test_saving_the_same_status_adds_nothing_to_the_history(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "pending_payment", "csrf_token": token})
+
+    with app.app_context():
+        assert len(orders.events(order["id"])) == 1
+
+
+def test_order_detail_renders_the_history(client):
+    order = place_order(client)
+    login(client)
+
+    html = client.get(f"/admin/orders/{order['id']}").get_data(as_text=True)
+    assert "History" in html
+    assert "customer" in html

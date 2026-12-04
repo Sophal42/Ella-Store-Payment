@@ -49,6 +49,19 @@ CREATE TABLE IF NOT EXISTS payments (
 );
 
 CREATE INDEX IF NOT EXISTS payments_order ON payments (order_id, status);
+
+-- Append-only history. The orders table only holds the current status, which
+-- cannot answer "when did this become paid, and who cancelled it".
+CREATE TABLE IF NOT EXISTS order_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id   TEXT NOT NULL,
+    status     TEXT NOT NULL,
+    actor      TEXT,
+    note       TEXT,
+    created_at TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS order_events_order ON order_events (order_id, id);
 """
 
 

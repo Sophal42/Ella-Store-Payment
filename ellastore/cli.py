@@ -63,15 +63,21 @@ def seed_demo(count, days):
         else:
             server = None
 
+        order_id = uuid.uuid4().hex[:12].upper()
+        status = rng.choices(statuses, weights=status_weights)[0]
+        stamp = created.isoformat(timespec="seconds")
+
         db.execute(
             """INSERT INTO orders (id, game_id, player_id, server, player_name, item, subtotal,
                                    discount, total, coupon, pay_method, status, created_at)
                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-            (uuid.uuid4().hex[:12].upper(), game.id, uid, server, players.lookup_name(uid),
+            (order_id, game.id, uid, server, players.lookup_name(uid),
              product.title, product.price, discount, round(product.price * (1 - discount), 2),
-             "ELLA10" if discount else None, "khqr",
-             rng.choices(statuses, weights=status_weights)[0],
-             created.isoformat(timespec="seconds")),
+             "ELLA10" if discount else None, "khqr", status, stamp),
+        )
+        db.execute(
+            "INSERT INTO order_events (order_id, status, actor, note, created_at) VALUES (?, ?, ?, ?, ?)",
+            (order_id, status, "demo", "Seeded demo order", stamp),
         )
 
     for index in range(12):

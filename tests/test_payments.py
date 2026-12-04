@@ -125,6 +125,18 @@ def test_demo_confirm_settles_the_order(client, app):
     assert r.get_json()["order"]["status"] == "paid"
 
 
+def test_settlement_is_recorded_in_the_history(client, app):
+    order = place_order(client)
+    payment = start(client, order)
+    client.post(f"/api/payments/{payment['id']}/demo-confirm")
+
+    with app.app_context():
+        history = orders.events(order["id"])
+
+    assert [event["status"] for event in history] == ["pending_payment", "paid"]
+    assert history[-1]["actor"] == "payment"
+
+
 def test_demo_confirm_is_gone_when_disabled(tmp_path):
     app = create_app({"TESTING": True, "DATABASE": str(tmp_path / "off.db"), "PAYMENT_DEMO": False})
     client = app.test_client()

@@ -258,6 +258,57 @@ code {
 .radio-row input { accent-color: var(--brand); }
 .status-form .btn { margin-top: 6px; }
 
+.field-label {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.status-form input[type="text"] {
+  padding: 9px 11px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+}
+.status-form input[type="text"]:focus-visible { outline: 2px solid var(--brand); outline-offset: 1px; }
+
+/* ---------- order history ---------- */
+.timeline { margin: 0; padding: 4px 0 0; list-style: none; }
+
+.timeline li { position: relative; display: flex; gap: 12px; padding-bottom: 16px; }
+.timeline li::before {
+  content: "";
+  position: absolute;
+  top: 16px;
+  bottom: 0;
+  left: 5px;
+  width: 1px;
+  background: var(--line);
+}
+.timeline li:last-child::before { display: none; }
+
+.timeline-dot {
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin-top: 5px;
+  border-radius: 999px;
+  background: #cbd5e1;
+  box-shadow: 0 0 0 3px #fff;
+}
+.timeline-paid,
+.timeline-delivered { background: #10b981; }
+.timeline-pending_payment { background: #f59e0b; }
+.timeline-cancelled { background: #94a3b8; }
+.timeline-refunded { background: #ef4444; }
+
+.timeline-body { flex: 1; }
+.timeline-title { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin: 0 0 2px; font-size: 13px; }
+.timeline-meta { margin: 0; color: var(--muted); font-size: 12px; }
+
 .empty { padding: 34px 0; color: var(--muted); font-size: 13px; text-align: center; }
 
 /* ---------- login ---------- */
