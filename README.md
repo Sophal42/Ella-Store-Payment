@@ -55,6 +55,14 @@ when saving a new status. That is what a dispute turns on, so it is append-only 
 - **Payment webhooks are signed.** `/api/payments/webhook` verifies an HMAC-SHA256 header before
   touching an order, compares the amount in cents, and treats a repeated callback as a no-op. The
   demo endpoint that fakes a callback is gated behind `PAYMENT_DEMO`; turn it off outside a classroom.
+- **Response headers** come from `security.py` on every response: a Content-Security-Policy
+  (same-origin scripts, Google Fonts for the UI fonts, `data:` for the QR images), `X-Frame-Options:
+  DENY`, `nosniff`, a referrer policy, and `Cache-Control: no-store` on `/admin`. HSTS is only added
+  when the request arrived over HTTPS. The policy allows inline *styles* because the game artwork is
+  drawn with inline gradients; scripts stay strictly same-origin, so keep new scripts in `app.js`
+  rather than inline in a template.
+- **Cookies** are `HttpOnly` and `SameSite=Lax`. When the site runs behind HTTPS, start it with
+  `SESSION_COOKIE_SECURE=1` so the session cookie is only ever sent over TLS.
 - **Not wired up yet:** the player lookup is a deterministic mock and no real provider is connected,
   and `wallet` is refused with "Wallet payments are not available yet" - there is no balance table to
   debit yet.
@@ -94,6 +102,7 @@ ellastore/
   catalog.py                 Game / Product dataclasses + the game list   <- edit games & prices here
   content.py                 site copy: slides, features, payment methods, footer
   db.py                      SQLite connection + schema
+  security.py                response headers (CSP, HSTS, no-store on /admin)
   services/                  business logic (no Flask/HTTP, except ratelimit.py)
     players.py  coupons.py  orders.py  payments.py  subscribers.py  reports.py  ratelimit.py
   routes/

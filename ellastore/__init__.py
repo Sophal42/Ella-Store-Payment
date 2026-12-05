@@ -6,7 +6,7 @@ from datetime import datetime, timedelta
 from flask import Flask, current_app
 from werkzeug.security import generate_password_hash
 
-from . import cli, content, db
+from . import cli, content, db, security
 from .catalog import all_games
 from .services import ratelimit
 
@@ -21,6 +21,9 @@ def create_app(test_config=None):
         ADMIN_PASSWORD_HASH=generate_password_hash("admin123"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
+        # Turn this on (SESSION_COOKIE_SECURE=1) once the site is served over
+        # HTTPS; an http:// dev server cannot send a Secure cookie.
+        SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         # Per-route limits for the JSON API live in services/ratelimit.py.
         RATELIMIT_ENABLED=True,
@@ -45,6 +48,7 @@ def create_app(test_config=None):
     db.init_app(app)
     cli.init_app(app)
     ratelimit.init_app(app)
+    security.init_app(app)
 
     from .admin import bp as admin_bp
     from .routes import api, pages
