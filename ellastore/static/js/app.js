@@ -59,6 +59,22 @@ function initOrderLive() {
 
 initOrderLive();
 
+/* ---------- track an order from its number ---------- */
+$$('form[data-track-order]').forEach(form => {
+  form.addEventListener('submit', event => {
+    event.preventDefault();
+    const input = form.querySelector('input[name="order"]');
+    const id = input.value.trim().replace(/^#/, '').toUpperCase();
+
+    if (!/^[0-9A-F]{8,32}$/.test(id)) {
+      toast('Order numbers are 8-32 letters and digits, like 4F2A9C7B1D3E', 3200);
+      input.focus();
+      return;
+    }
+    window.location.href = `/order/${id}`;
+  });
+});
+
 /* ---------- favourites (stored in the browser) ---------- */
 const FAV_KEY = 'ella:favorites';
 

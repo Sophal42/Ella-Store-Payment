@@ -48,10 +48,20 @@
       <p class="footer-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
       <p class="footer-note">{{ store.blurb }} Secure payment.<br>&copy; {{ store.year }} {{ store.name }}.</p>
     </div>
-    <form class="subscribe" data-subscribe>
-      <input name="email" type="email" required placeholder="Enter your email" aria-label="Email">
-      <button type="submit">Subscribe</button>
-    </form>
+
+    <div class="footer-forms">
+      <form class="track" data-track-order>
+        <label class="sr-only" for="orderNumber">Order number</label>
+        <input id="orderNumber" name="order" autocomplete="off" placeholder="Order # e.g. 4F2A9C7B1D3E"
+               aria-label="Order number">
+        <button type="submit">Track</button>
+      </form>
+
+      <form class="subscribe" data-subscribe>
+        <input name="email" type="email" required placeholder="Enter your email" aria-label="Email">
+        <button type="submit">Subscribe</button>
+      </form>
+    </div>
   </div>
 </footer>
 
