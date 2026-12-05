@@ -5,11 +5,12 @@ import secrets
 from ..db import get_db, now_iso
 from . import ValidationError, coupons, players
 
-PAY_METHODS = ("khqr", "wallet")
+PAY_METHODS = ("khqr",)
 
-# Accepted so the client gets a clear message instead of a generic error, but
-# there is no wallet balance table to debit yet.
-UNAVAILABLE_PAY_METHODS = {
+# Retired methods keep their own message: a cached page or an older client can
+# still send one, and "Choose a payment method" would just confuse them. There
+# is no wallet balance table to debit, so it is not offered anywhere.
+RETIRED_PAY_METHODS = {
     "wallet": "Wallet payments are not available yet. Please pay with KHQR.",
 }
 
@@ -38,10 +39,10 @@ def create(game, uid, server, product_index, pay, coupon=None):
     product = game.product(product_index)
     if product is None:
         raise ValidationError("Please choose a product")
+    if pay in RETIRED_PAY_METHODS:
+        raise ValidationError(RETIRED_PAY_METHODS[pay])
     if pay not in PAY_METHODS:
         raise ValidationError("Choose a payment method")
-    if pay in UNAVAILABLE_PAY_METHODS:
-        raise ValidationError(UNAVAILABLE_PAY_METHODS[pay])
 
     code, discount = coupons.redeem(coupon) if coupons.normalise(coupon) else (None, 0.0)
 

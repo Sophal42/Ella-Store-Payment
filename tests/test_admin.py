@@ -244,3 +244,15 @@ def test_orders_csv_requires_login(client):
     response = client.get("/admin/orders.csv")
     assert response.status_code == 302
     assert "/admin/login" in response.headers["Location"]
+
+
+def test_dashboard_chart_can_change_its_window(client):
+    login(client)
+
+    html = client.get("/admin/?days=7").get_data(as_text=True)
+    assert "last 7 days" in html
+    assert html.count('class="bar"') == 7
+
+    # Anything outside the offered windows falls back to the default.
+    html = client.get("/admin/?days=999").get_data(as_text=True)
+    assert "last 14 days" in html

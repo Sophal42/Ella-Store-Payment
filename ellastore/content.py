@@ -31,5 +31,4 @@ FEATURES = (
 
 PAYMENT_METHODS = (
     {"id": "khqr", "title": "ABA KHQR", "text": "Scan with any Bakong-supported app"},
-    {"id": "wallet", "title": "Wallet balance", "text": "Balance: $0.00"},
 )

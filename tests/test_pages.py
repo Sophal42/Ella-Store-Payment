@@ -33,6 +33,13 @@ def test_demo_button_is_gone_when_a_real_gateway_is_configured(tmp_path):
     assert "data-simulate" not in html
 
 
+def test_checkout_only_offers_a_payment_method_that_works(client):
+    html = client.get("/game/pubg").get_data(as_text=True)
+    assert 'value="khqr"' in html
+    # The wallet row was removed rather than left greyed out as a promise.
+    assert 'value="wallet"' not in html
+
+
 def place_order(client):
     return client.post("/api/orders", json={
         "game_id": "pubg", "uid": "888888", "item": 1, "pay": "khqr",

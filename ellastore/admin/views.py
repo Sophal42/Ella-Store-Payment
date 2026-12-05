@@ -14,6 +14,9 @@ from .auth import login_required
 
 PER_PAGE = 20
 
+# Windows the revenue chart offers.
+DASHBOARD_RANGES = (7, 14, 30, 90)
+
 
 @bp.app_template_filter("game_name")
 def game_name_filter(game_id):
@@ -41,11 +44,19 @@ def inject_pending_badge():
 @bp.route("/")
 @login_required
 def dashboard():
-    daily = reports.daily_revenue(14)
+    # The chart answers "how did the last month go", so a small set of windows
+    # is enough; anything else falls back to the default.
+    days = request.args.get("days", 14, type=int)
+    if days not in DASHBOARD_RANGES:
+        days = 14
+
+    daily = reports.daily_revenue(days)
     return render_template(
         "admin/dashboard.html",
         stats=reports.summary(),
         daily=daily,
+        days=days,
+        ranges=DASHBOARD_RANGES,
         daily_total=sum(day["revenue"] for day in daily),
         games=reports.by_game(),
         recent=orders.search(per_page=8)[0],

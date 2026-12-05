@@ -15,8 +15,13 @@
 <div class="cols">
   <section class="card">
     <header class="card-head">
-      <h2>Revenue, last 14 days</h2>
-      <span class="muted">{{ daily_total|money }} in the period</span>
+      <h2>Revenue, last {{ days }} days</h2>
+      <div class="range">
+        {%- for option in ranges %}
+        <a href="{{ url_for('admin.dashboard', days=option) }}"
+           class="{{ 'is-active' if option == days }}">{{ option }}d</a>
+        {%- endfor %}
+      </div>
     </header>
     {%- set top = daily|map(attribute='revenue')|max|nice_ceil %}
     <div class="chart" role="img" aria-label="Paid revenue per day for the last {{ daily|length }} days">
@@ -29,6 +34,7 @@
     <div class="chart-axis">
       {%- for d in daily %}<span>{% if loop.index0 % 3 == 0 or loop.last %}{{ d.date.strftime('%d %b') }}{% endif %}</span>{% endfor %}
     </div>
+    <p class="chart-total">{{ daily_total|money }} in the period</p>
   </section>
 
   <section class="card">

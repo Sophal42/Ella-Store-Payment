@@ -30,6 +30,8 @@ The orders list filters by status, game, free text and a date range (`date_from`
 days). `Export CSV` downloads exactly the rows the table is showing - same filters, no pagination -
 which is what you want when a supplier asks for last month's paid orders.
 
+The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `?days=`.
+
 ## Security notes
 
 - **Secrets stay out of git.** `instance/config.py` (SECRET_KEY, admin username + password hash) is
@@ -67,9 +69,10 @@ which is what you want when a supplier asks for last month's paid orders.
   rather than inline in a template.
 - **Cookies** are `HttpOnly` and `SameSite=Lax`. When the site runs behind HTTPS, start it with
   `SESSION_COOKIE_SECURE=1` so the session cookie is only ever sent over TLS.
-- **Not wired up yet:** the player lookup is a deterministic mock and no real provider is connected,
-  and `wallet` is refused with "Wallet payments are not available yet" - there is no balance table to
-  debit yet.
+- **Not wired up yet:** the player lookup is a deterministic mock and no real provider is connected.
+  `wallet` was taken out of the checkout rather than left sitting there greyed out: it needs customer
+  accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
+  answers an older client with a clear message instead of a generic error.
 
 ## Frontend
 
