@@ -123,6 +123,10 @@ function initTopup(root) {
   let coupon = '';
   let payment = null;
 
+  const PAYMENT_TTL_MS = 10 * 60 * 1000;
+  let countdownId = null;
+  let pollId = null;
+
   const selectedProduct = () => $('input[name="product"]:checked', root);
 
   const server = () => {
@@ -184,12 +188,63 @@ function initTopup(root) {
     $('[data-receipt-status]', receipt).textContent = status.replace(/_/g, ' ');
   }
 
+  function stopTimers() {
+    clearInterval(countdownId);
+    clearInterval(pollId);
+    countdownId = null;
+    pollId = null;
+  }
+
+  /** Ten-minute window for the QR code; after that the panel locks. */
+  function startCountdown(createdAt) {
+    const timer = $('[data-timer]', payPanel);
+    if (!timer) return;
+
+    const deadline = new Date(createdAt || Date.now()).getTime() + PAYMENT_TTL_MS;
+
+    const tick = () => {
+      const left = deadline - Date.now();
+      if (left <= 0) {
+        timer.textContent = 'Code expired - start a new order.';
+        payPanel.classList.add('is-expired');
+        $('[data-simulate]', payPanel)?.setAttribute('disabled', '');
+        clearInterval(countdownId);
+        countdownId = null;
+        return;
+      }
+      const minutes = Math.floor(left / 60000);
+      const seconds = Math.floor((left % 60000) / 1000);
+      timer.textContent = `Expires in ${minutes}:${String(seconds).padStart(2, '0')}`;
+    };
+
+    tick();
+    countdownId = setInterval(tick, 1000);
+  }
+
+  /** Watch the order until the provider settles it. */
+  function startPolling(orderId) {
+    pollId = setInterval(async () => {
+      const res = await api(`/api/orders/${orderId}`);
+      if (!res.ok || !res.order) return;
+      if (res.order.status === 'pending_payment') return;
+
+      stopTimers();
+      payment = null;
+      payPanel.hidden = true;
+      setReceiptStatus(res.order.status);
+      if (paidNote) paidNote.hidden = false;
+      toast(`Payment received. Your top-up is ${res.order.status.replace(/_/g, ' ')}.`, 4000);
+    }, 5000);
+  }
+
   /** Ask the server for a payment intent and show the QR it hands back. */
   async function startPayment(order) {
     if (!payPanel) return;
 
+    stopTimers();
     payment = null;
     payPanel.hidden = true;
+    payPanel.classList.remove('is-expired');
     if (paidNote) paidNote.hidden = true;
 
     const res = await api(`/api/orders/${order.id}/payment`, {});
@@ -201,7 +256,11 @@ function initTopup(root) {
     payment = res.payment;
     $('[data-qr]', payPanel).textContent = payment.qr;
     $('[data-pay-amount]', payPanel).textContent = money(payment.amount);
+    $('[data-simulate]', payPanel)?.removeAttribute('disabled');
     payPanel.hidden = false;
+
+    startCountdown(payment.created_at);
+    startPolling(order.id);
   }
 
   /** Bring the empty form back for a second order on the same game. */
@@ -211,6 +270,7 @@ function initTopup(root) {
     setPayBusy(false);
 
     payment = null;
+    stopTimers();
     if (payPanel) payPanel.hidden = true;
     if (paidNote) paidNote.hidden = true;
 
@@ -348,6 +408,7 @@ function initTopup(root) {
     }
 
     payment = null;
+    stopTimers();
     payPanel.hidden = true;
     setReceiptStatus(res.order.status);
     if (paidNote) paidNote.hidden = false;

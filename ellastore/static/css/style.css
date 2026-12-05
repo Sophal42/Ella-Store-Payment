@@ -628,6 +628,19 @@ input:focus, select:focus { border-color: var(--brand); background: #fff; }
 .pay-amount { margin: 0 0 12px; font-size: 14px; }
 .pay-amount strong { font-variant-numeric: tabular-nums; }
 
+.pay-timer {
+  margin: 0 0 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.pay-timer:empty { display: none; }
+
+.pay-panel.is-expired { border-color: #fecaca; background: #fef2f2; }
+.pay-panel.is-expired .pay-qr { opacity: .35; }
+.pay-panel.is-expired .pay-timer { color: #b91c1c; }
+
 .pay-done {
   margin: 0 0 14px;
   padding: 10px 12px;
