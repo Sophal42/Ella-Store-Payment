@@ -40,6 +40,25 @@ $$('form[data-subscribe]').forEach(form => {
   });
 });
 
+/* ---------- order receipt: refresh when the payment lands ---------- */
+function initOrderLive() {
+  const root = $('[data-order-live]');
+  if (!root || root.dataset.orderStatus !== 'pending_payment') return;
+
+  const id = root.dataset.orderId;
+  const timer = setInterval(async () => {
+    const res = await api(`/api/orders/${id}`);
+    if (!res.ok || !res.order) return;
+
+    if (res.order.status !== 'pending_payment') {
+      clearInterval(timer);
+      window.location.reload();
+    }
+  }, 5000);
+}
+
+initOrderLive();
+
 /* ---------- favourites (stored in the browser) ---------- */
 const FAV_KEY = 'ella:favorites';
 

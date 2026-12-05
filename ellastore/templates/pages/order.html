@@ -3,7 +3,8 @@
 {% block title %}Order #{{ order.id }} - ELLASTORE{% endblock %}
 
 {% block content %}
-<section class="card receipt order-page">
+<section class="card receipt order-page" data-order-live
+         data-order-id="{{ order.id }}" data-order-status="{{ order.status }}">
   <p class="receipt-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
 
   <h1 class="receipt-title" tabindex="-1">Order <span class="mono">#{{ order.id }}</span></h1>
@@ -29,7 +30,7 @@
   {% elif order.status == 'pending_payment' %}
   <p class="order-hint">
     Waiting for payment. <a href="{{ url_for('pages.topup', game_id=order.game_id) }}">Open the {{ order.game_id|game_name }} top-up</a>
-    to pay.
+    to pay. This page refreshes itself when the payment arrives.
   </p>
   {% elif order.status in ('paid', 'delivered') %}
   <p class="order-hint ok">Payment received. We are delivering to your player ID.</p>
