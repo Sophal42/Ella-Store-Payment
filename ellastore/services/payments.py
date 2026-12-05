@@ -14,11 +14,18 @@ import hmac
 import json
 import secrets
 
+import segno
+
 from ..db import get_db, now_iso
 from . import ValidationError
 from .orders import PAID_STATUSES, get as get_order, record_event
 
 PAYMENT_STATUSES = ("pending", "paid", "failed")
+
+
+def qr_data_uri(payload):
+    """A scannable QR for the payload, as an inline image the browser can show."""
+    return segno.make(payload, error="m").svg_data_uri()
 
 
 def _cents(amount):
@@ -74,7 +81,9 @@ def start(order_id):
         (order["id"],),
     ).fetchone()
     if existing:
-        return dict(existing)
+        found = dict(existing)
+        found["qr_svg"] = qr_data_uri(found["qr"])
+        return found
 
     payment = {
         "id": secrets.token_hex(8).upper(),
@@ -91,7 +100,7 @@ def start(order_id):
         tuple(payment.values()),
     )
     db.commit()
-    return payment
+    return {**payment, "qr_svg": qr_data_uri(payment["qr"])}
 
 
 def handle(body, signature, secret):

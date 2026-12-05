@@ -139,9 +139,11 @@ For demos, `POST /api/payments/<id>/demo-confirm` builds exactly that signed eve
 through the same handler. Set `PAYMENT_DEMO=0` (or `PAYMENT_DEMO = False` in `instance/config.py`)
 to remove the endpoint before showing the app to anyone outside the classroom.
 
-The storefront uses it: after an order is created the receipt asks for a payment intent, renders the
-QR payload and the amount due, and - while `PAYMENT_DEMO` is on - shows an "I have paid" button that
-lands on `demo-confirm`. With demo mode off the panel simply waits for the provider's callback.
+The storefront uses it: after an order is created the receipt asks for a payment intent, renders a
+scannable QR (`segno`, returned as an SVG data URI alongside the raw payload), the amount due and a
+ten-minute countdown, then polls the order every five seconds. While `PAYMENT_DEMO` is on it also
+shows an "I have paid" button that lands on `demo-confirm`; with demo mode off the panel simply waits
+for the provider's callback.
 
 Every order also has a page of its own at `/order/<id>` - the order number in the receipt links to
 it. It shows the item, player ID, totals, a status pill and when the payment settled, so a customer

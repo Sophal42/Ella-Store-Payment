@@ -642,13 +642,19 @@ input:focus, select:focus { border-color: var(--brand); background: #fff; }
 
 .pay-qr {
   display: block;
+  width: 220px;
+  height: 220px;
   margin: 0 auto 10px;
-  padding: 14px 10px;
-  border: 1px dashed var(--line);
+  padding: 10px;
+  border: 1px solid var(--line);
   border-radius: 8px;
   background: #fff;
-  font-size: 12px;
-  letter-spacing: 0.04em;
+}
+
+.pay-qr-text {
+  margin: 0 0 10px;
+  font-size: 11px;
+  color: var(--muted);
   text-align: center;
   word-break: break-all;
 }

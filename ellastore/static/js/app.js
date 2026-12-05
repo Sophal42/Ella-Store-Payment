@@ -296,7 +296,10 @@ function initTopup(root) {
     }
 
     payment = res.payment;
-    $('[data-qr]', payPanel).textContent = payment.qr;
+    const qrImage = $('[data-qr]', payPanel);
+    const qrText = $('[data-qr-text]', payPanel);
+    if (qrImage && payment.qr_svg) qrImage.src = payment.qr_svg;
+    if (qrText) qrText.textContent = payment.qr;
     $('[data-pay-amount]', payPanel).textContent = money(payment.amount);
     $('[data-simulate]', payPanel)?.removeAttribute('disabled');
     payPanel.hidden = false;

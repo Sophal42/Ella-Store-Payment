@@ -91,7 +91,8 @@
 
     <section class="pay-panel" data-pay-panel hidden>
       <p class="pay-lead">Scan this code with any Bakong-supported app.</p>
-      <pre class="pay-qr mono" data-qr aria-label="Payment QR code"></pre>
+      <img class="pay-qr" data-qr alt="Payment QR code" width="220" height="220">
+      <p class="pay-qr-text mono" data-qr-text></p>
       <p class="pay-amount">Amount due <strong data-pay-amount></strong></p>
       <p class="pay-timer" data-timer aria-live="polite"></p>
       {% if payment_demo %}
