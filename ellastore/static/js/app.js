@@ -40,6 +40,48 @@ $$('form[data-subscribe]').forEach(form => {
   });
 });
 
+/* ---------- favourites (stored in the browser) ---------- */
+const FAV_KEY = 'ella:favorites';
+
+function readFavorites() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+    return new Set(Array.isArray(saved) ? saved : []);
+  } catch {
+    return new Set();
+  }
+}
+
+function initFavorites() {
+  const buttons = $$('[data-fav]');
+  if (!buttons.length) return;
+
+  const saved = readFavorites();
+  const write = () => {
+    try {
+      localStorage.setItem(FAV_KEY, JSON.stringify([...saved]));
+    } catch {
+      /* storage disabled - favourites stay for this visit only */
+    }
+  };
+
+  buttons.forEach(button => {
+    const id = button.dataset.fav;
+    button.setAttribute('aria-pressed', String(saved.has(id)));
+
+    button.addEventListener('click', () => {
+      if (saved.has(id)) saved.delete(id);
+      else saved.add(id);
+
+      button.setAttribute('aria-pressed', String(saved.has(id)));
+      write();
+      toast(saved.has(id) ? 'Added to favourites' : 'Removed from favourites', 1600);
+    });
+  });
+}
+
+initFavorites();
+
 /* ---------- mobile game menu ---------- */
 const menuToggle = $('[data-menu-toggle]');
 const gameMenu = $('#gameMenu');

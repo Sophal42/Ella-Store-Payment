@@ -250,9 +250,7 @@ main.wrap { flex: 1; padding-top: 20px; padding-bottom: 56px; }
 }
 
 .game-card {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
+  position: relative;
   padding: 10px;
   background: var(--card);
   border: 1px solid #eef1f8;
@@ -261,6 +259,36 @@ main.wrap { flex: 1; padding-top: 20px; padding-bottom: 56px; }
   transition: transform .15s ease, box-shadow .15s ease;
 }
 .game-card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(37, 99, 235, .16); }
+
+.game-card-link {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  height: 100%;
+}
+
+.fav {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .92);
+  color: #94a3b8;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(15, 23, 42, .12);
+}
+.fav:hover { color: #ef4444; }
+.fav[aria-pressed="true"] { color: #ef4444; }
+.fav[aria-pressed="true"] svg { fill: currentColor; }
+.fav svg { width: 16px; height: 16px; }
 
 .game-art {
   position: relative;

@@ -41,14 +41,22 @@
   {% if games %}
   <div class="game-grid">
     {%- for game in games %}
-    <a class="game-card" href="{{ url_for('pages.topup', game_id=game.id) }}">
-      <span class="game-art" style="background: {{ game.grad }}">
-        {%- if game.flag %}<span class="flag" title="Cambodia"></span>{% endif %}
-        <span class="game-logo">{{ game.logo|join(' ') }}</span>
-      </span>
-      <span class="game-name">{{ game.name }}</span>
-      <span class="game-cta">Top up</span>
-    </a>
+    <article class="game-card">
+      <a class="game-card-link" href="{{ url_for('pages.topup', game_id=game.id) }}">
+        <span class="game-art" style="background: {{ game.grad }}">
+          {%- if game.flag %}<span class="flag" title="Cambodia"></span>{% endif %}
+          <span class="game-logo">{{ game.logo|join(' ') }}</span>
+        </span>
+        <span class="game-name">{{ game.name }}</span>
+        <span class="game-cta">Top up</span>
+      </a>
+      <button type="button" class="fav" data-fav="{{ game.id }}" aria-pressed="false"
+              aria-label="Favourite {{ game.name }}" title="Favourite {{ game.name }}">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 20.5S4.5 15.8 2.8 11.7A5 5 0 0 1 12 7.1a5 5 0 0 1 9.2 4.6C19.5 15.8 12 20.5 12 20.5Z"/>
+        </svg>
+      </button>
+    </article>
     {%- endfor %}
   </div>
   {% else %}
