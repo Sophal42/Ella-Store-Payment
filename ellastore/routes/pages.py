@@ -53,3 +53,25 @@ def not_found(_err):
     if request.path.startswith("/api/"):
         return jsonify({"ok": False, "error": "Not found"}), 404
     return render_template("pages/404.html"), 404
+
+
+@bp.app_errorhandler(405)
+def method_not_allowed(_err):
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Method not allowed"}), 405
+    return render_template(
+        "pages/error.html", code=405,
+        message="That page does not accept this kind of request.",
+    ), 405
+
+
+@bp.app_errorhandler(500)
+def server_error(_err):
+    # A stack trace is a gift to anyone probing the store, and useless to a
+    # customer. The real error is already in the server log.
+    if request.path.startswith("/api/"):
+        return jsonify({"ok": False, "error": "Something went wrong on our side"}), 500
+    return render_template(
+        "pages/error.html", code=500,
+        message="Something went wrong on our side. Please try again.",
+    ), 500

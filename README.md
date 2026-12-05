@@ -69,6 +69,10 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   rather than inline in a template.
 - **Cookies** are `HttpOnly` and `SameSite=Lax`. When the site runs behind HTTPS, start it with
   `SESSION_COOKIE_SECURE=1` so the session cookie is only ever sent over TLS.
+- **Errors never leak internals.** A 500 renders a plain page and a 404/405/500 under `/api/` is
+  JSON, never the HTML page - the storefront's JS parses every API response as JSON. Real tracebacks
+  go to the server log only. Run without `FLASK_DEBUG=1` when anyone else is looking at the screen,
+  since Flask's debugger shows the traceback instead of the error page.
 - **Not wired up yet:** the player lookup is a deterministic mock and no real provider is connected.
   `wallet` was taken out of the checkout rather than left sitting there greyed out: it needs customer
   accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
@@ -85,6 +89,7 @@ Server-rendered Jinja templates with plain CSS and one JS module - no build step
 | `templates/pages/topup.html` | player check, product picker, payment method, coupon, totals |
 | `templates/pages/order.html` | the customer's own receipt at `/order/<id>` |
 | `templates/pages/404.html` | not-found page |
+| `templates/pages/error.html` | 405 / 500 page |
 | `templates/admin/base.html` | admin shell with sidebar, flashes and logout |
 | `templates/admin/components.html` | macros: `status_badge`, `orders_table`, `pagination` |
 | `templates/admin/dashboard.html` | KPI tiles, 14-day revenue chart, top games, recent orders |
