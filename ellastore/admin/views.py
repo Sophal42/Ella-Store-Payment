@@ -3,6 +3,7 @@
 import csv
 import io
 import math
+from datetime import datetime
 
 from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
@@ -51,16 +52,40 @@ def dashboard():
     )
 
 
-@bp.route("/orders")
-@login_required
-def order_list():
+def _iso_date(value):
+    """Accept ?date_from=2026-12-01 and drop anything that does not parse."""
+    try:
+        return datetime.strptime(value or "", "%Y-%m-%d").date().isoformat()
+    except ValueError:
+        return None
+
+
+def _order_query():
+    """Read the order filters once, for both the table and the CSV export."""
     status = request.args.get("status") or None
     game_id = request.args.get("game") or None
     q = request.args.get("q", "").strip() or None
+    date_from = _iso_date(request.args.get("date_from"))
+    date_to = _iso_date(request.args.get("date_to"))
+
+    filters = {
+        "status": status or "",
+        "game": game_id or "",
+        "q": q or "",
+        "date_from": date_from or "",
+        "date_to": date_to or "",
+    }
+    return status, game_id, q, date_from, date_to, filters
+
+
+@bp.route("/orders")
+@login_required
+def order_list():
+    status, game_id, q, date_from, date_to, filters = _order_query()
     page = max(request.args.get("page", 1, type=int), 1)
 
-    rows, total = orders.search(status, game_id, q, page, PER_PAGE)
-    filters = {"status": status or "", "game": game_id or "", "q": q or ""}
+    rows, total = orders.search(status, game_id, q, page, PER_PAGE,
+                                date_from=date_from, date_to=date_to)
 
     return render_template(
         "admin/orders.html",
@@ -69,11 +94,38 @@ def order_list():
         page=page,
         pages=max(math.ceil(total / PER_PAGE), 1),
         filters=filters,
-        # Filters that are actually set; the pager appends only these.
+        # Filters that are actually set; the pager and the export reuse them.
         query_args={key: value for key, value in filters.items() if value},
+        # The status tabs keep everything except the status itself.
+        tab_args={key: value for key, value in filters.items() if value and key != "status"},
         status_counts=reports.status_counts(),
         statuses=orders.STATUSES,
         games=all_games(),
+    )
+
+
+ORDER_COLUMNS = ("id", "created_at", "status", "game_id", "item", "player_id",
+                 "server", "player_name", "subtotal", "discount", "total",
+                 "coupon", "pay_method")
+
+
+@bp.route("/orders.csv")
+@login_required
+def order_csv():
+    """The same rows the table is showing, as a spreadsheet."""
+    status, game_id, q, date_from, date_to, _filters = _order_query()
+    rows = orders.export(status, game_id, q, date_from=date_from, date_to=date_to)
+
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow(ORDER_COLUMNS)
+    for row in rows:
+        writer.writerow([row[column] for column in ORDER_COLUMNS])
+
+    return Response(
+        buffer.getvalue(),
+        mimetype="text/csv",
+        headers={"Content-Disposition": "attachment; filename=orders.csv"},
     )
 
 

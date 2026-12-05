@@ -1,4 +1,6 @@
 import pytest
+from datetime import datetime, timedelta, timezone
+
 from werkzeug.security import generate_password_hash
 
 from ellastore import create_app
@@ -198,3 +200,47 @@ def test_order_detail_renders_the_history(client):
     html = client.get(f"/admin/orders/{order['id']}").get_data(as_text=True)
     assert "History" in html
     assert "customer" in html
+
+
+def test_date_range_filters_orders(client, app):
+    place_order(client)
+    today = datetime.now(timezone.utc).date()
+
+    with app.app_context():
+        assert orders.search(date_from=today.isoformat())[1] == 1
+        assert orders.search(date_to=(today - timedelta(days=1)).isoformat())[1] == 0
+        assert orders.search(date_from=(today + timedelta(days=1)).isoformat())[1] == 0
+
+
+def test_order_list_accepts_a_date_range(client):
+    place_order(client)
+    login(client)
+    today = datetime.now(timezone.utc).date()
+
+    html = client.get(f"/admin/orders?date_from={today}&date_to={today}").get_data(as_text=True)
+    assert "1 matching order" in html
+
+    long_ago = (today - timedelta(days=5)).isoformat()
+    html = client.get(f"/admin/orders?date_to={long_ago}").get_data(as_text=True)
+    assert "0 matching orders" in html
+
+
+def test_orders_csv_exports_what_the_table_shows(client):
+    order = place_order(client)
+    login(client)
+
+    response = client.get("/admin/orders.csv")
+    assert response.mimetype == "text/csv"
+    body = response.get_data(as_text=True)
+    assert "player_id" in body.splitlines()[0]
+    assert order["id"] in body
+
+    # The export honours the same filters as the table.
+    body = client.get("/admin/orders.csv?status=paid").get_data(as_text=True)
+    assert order["id"] not in body
+
+
+def test_orders_csv_requires_login(client):
+    response = client.get("/admin/orders.csv")
+    assert response.status_code == 302
+    assert "/admin/login" in response.headers["Location"]

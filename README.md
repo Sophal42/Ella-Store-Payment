@@ -26,6 +26,10 @@ Every order page carries a history: creation and each status change are appended
 with a timestamp, the actor (`customer`, `admin`, `payment`, `demo`) and an optional note you can type
 when saving a new status. That is what a dispute turns on, so it is append-only - nothing rewrites it.
 
+The orders list filters by status, game, free text and a date range (`date_from` / `date_to`, UTC
+days). `Export CSV` downloads exactly the rows the table is showing - same filters, no pagination -
+which is what you want when a supplier asks for last month's paid orders.
+
 ## Security notes
 
 - **Secrets stay out of git.** `instance/config.py` (SECRET_KEY, admin username + password hash) is

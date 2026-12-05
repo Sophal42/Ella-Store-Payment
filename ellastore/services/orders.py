@@ -84,11 +84,10 @@ def get(order_id):
     return dict(row) if row else None
 
 
-def search(status=None, game_id=None, q=None, page=1, per_page=20):
-    """Newest-first page of orders matching the filters.
+def _where(status=None, game_id=None, q=None, date_from=None, date_to=None):
+    """Build the WHERE clause shared by the admin table and its CSV export.
 
-    Returns (rows, total) - the total is what the pager needs, the rows are
-    what the table shows.
+    One place, so the export can never drift from what the table shows.
     """
     where, args = [], []
 
@@ -103,8 +102,25 @@ def search(status=None, game_id=None, q=None, page=1, per_page=20):
         where.append("(id LIKE ? OR player_id LIKE ? OR player_name LIKE ?)")
         # Order IDs are upper-case, but a customer will type anything.
         args += [f"%{needle.upper()}%", f"%{needle}%", f"%{needle}%"]
+    # created_at is an ISO string, so the first 10 characters are the UTC date.
+    if date_from:
+        where.append("substr(created_at, 1, 10) >= ?")
+        args.append(date_from)
+    if date_to:
+        where.append("substr(created_at, 1, 10) <= ?")
+        args.append(date_to)
 
-    clause = f"WHERE {' AND '.join(where)}" if where else ""
+    return (f"WHERE {' AND '.join(where)}" if where else ""), args
+
+
+def search(status=None, game_id=None, q=None, page=1, per_page=20,
+           date_from=None, date_to=None):
+    """Newest-first page of orders matching the filters.
+
+    Returns (rows, total) - the total is what the pager needs, the rows are
+    what the table shows.
+    """
+    clause, args = _where(status, game_id, q, date_from, date_to)
 
     db = get_db()
     total = db.execute(f"SELECT COUNT(*) FROM orders {clause}", args).fetchone()[0]
@@ -113,6 +129,15 @@ def search(status=None, game_id=None, q=None, page=1, per_page=20):
         (*args, per_page, (max(page, 1) - 1) * per_page),
     ).fetchall()
     return [dict(row) for row in rows], total
+
+
+def export(status=None, game_id=None, q=None, date_from=None, date_to=None):
+    """Every order matching the filters, unpaged, for the CSV download."""
+    clause, args = _where(status, game_id, q, date_from, date_to)
+    rows = get_db().execute(
+        f"SELECT * FROM orders {clause} ORDER BY created_at DESC, id", args
+    ).fetchall()
+    return [dict(row) for row in rows]
 
 
 def record_event(order_id, status, actor=None, note=None):
