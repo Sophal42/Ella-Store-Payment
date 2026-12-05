@@ -20,7 +20,8 @@ py -m venv .venv
 .\.venv\Scripts\flask --app ellastore seed-demo --count 90 # optional: fake orders for development
 ```
 Open http://127.0.0.1:5000/admin and sign in with the default login **admin / admin123**.
-To change it, run `init-admin` and restart the server.
+To change it, run `init-admin` and restart the server. It asks for the password at the console, so run
+it in a real terminal - piping the password into it does nothing.
 
 Every order page carries a history: creation and each status change are appended to `order_events`
 with a timestamp, the actor (`customer`, `admin`, `payment`, `demo`) and an optional note you can type
