@@ -11,13 +11,14 @@ STORE = {
     "socials": ("discord", "twitter", "facebook", "youtube"),
 }
 
-# Home carousel. `theme` maps to a .banner-* CSS class.
+# Home carousel. `theme` maps to a .promo-* CSS class, `lang` sets the
+# document language for that slide so Khmer gets the right font and voice.
 SLIDES = (
-    {"theme": "a", "title": "បង្កើនពេលវេលា", "highlight": "ELLAST4RE.COM",
+    {"theme": "a", "lang": "km", "title": "បង្កើនពេលវេលា", "highlight": "ELLAST4RE.COM",
      "lines": ("អ្នកលក់ទុកចិត្តបាន ទូទាត់រហ័ស ១០០%", "សេវាកម្មពិសេស តម្លៃសមរម្យ")},
-    {"theme": "b", "title": "TOP UP", "highlight": "INSTANTLY",
+    {"theme": "b", "lang": "en", "title": "TOP UP", "highlight": "INSTANTLY",
      "lines": ("Direct to your Player ID in seconds", "Pay with ABA KHQR")},
-    {"theme": "c", "title": "BEST PRICES", "highlight": "EVERY DAY",
+    {"theme": "c", "lang": "en", "title": "BEST PRICES", "highlight": "EVERY DAY",
      "lines": ("Lowest rates for popular games", "24/7 customer support")},
 )
 
