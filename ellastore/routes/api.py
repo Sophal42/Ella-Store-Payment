@@ -9,6 +9,7 @@ import json
 
 from flask import Blueprint, abort, current_app, jsonify, request
 
+from ..account import current_customer_id
 from ..catalog import all_games, get_game
 from ..services import ValidationError, coupons, orders, payments, players, ratelimit, subscribers
 
@@ -83,6 +84,7 @@ def create_order():
         data.get("item"),
         data.get("pay"),
         data.get("coupon"),
+        customer_id=current_customer_id(),
     )
     return jsonify({"ok": True, "order": order}), 201
 

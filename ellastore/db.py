@@ -24,7 +24,8 @@ CREATE TABLE IF NOT EXISTS orders (
     coupon      TEXT,
     pay_method  TEXT NOT NULL,
     status      TEXT NOT NULL,
-    created_at  TEXT NOT NULL
+    created_at  TEXT NOT NULL,
+    customer_id INTEGER
 );
 
 -- The admin table and dashboard both sort and filter on these.
@@ -34,6 +35,16 @@ CREATE INDEX IF NOT EXISTS orders_status ON orders (status);
 CREATE TABLE IF NOT EXISTS subscribers (
     email      TEXT PRIMARY KEY,
     created_at TEXT NOT NULL
+);
+
+-- Customer accounts are optional: guest checkout still works. An order keeps a
+-- nullable link so a customer can see the orders they placed while signed in.
+CREATE TABLE IF NOT EXISTS customers (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    email         TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    name          TEXT,
+    created_at    TEXT NOT NULL
 );
 
 -- One row per attempt to collect money for an order. `qr` is what the customer
@@ -83,7 +94,16 @@ def close_db(_exc=None):
 
 
 def init_db():
-    get_db().executescript(SCHEMA)
+    db = get_db()
+    db.executescript(SCHEMA)
+
+    # Databases created before customer accounts exist lack this column; CREATE
+    # TABLE IF NOT EXISTS will not add it, so patch it in place.
+    columns = {row["name"] for row in db.execute("PRAGMA table_info(orders)")}
+    if "customer_id" not in columns:
+        db.execute("ALTER TABLE orders ADD COLUMN customer_id INTEGER")
+    db.execute("CREATE INDEX IF NOT EXISTS orders_customer ON orders (customer_id)")
+    db.commit()
 
 
 def init_app(app):

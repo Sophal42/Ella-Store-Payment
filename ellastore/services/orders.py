@@ -15,24 +15,29 @@ RETIRED_PAY_METHODS = {
 }
 
 # Every status an order can be moved to from the admin panel.
-STATUSES = ("pending_payment", "paid", "delivered", "cancelled", "refunded")
+STATUSES = ("pending_payment", "paid", "processing", "delivered", "cancelled", "refunded")
 # Revenue in the reports counts only these.
-PAID_STATUSES = ("paid", "delivered")
+PAID_STATUSES = ("paid", "processing", "delivered")
 
 # Legal moves in the admin panel. cancelled and refunded are terminal: letting
 # one of them become "delivered" again would put the order back into revenue.
 # A pending order may jump straight to delivered, because shops do get paid
 # offline and mark it by hand.
+#
+# paid -> processing is the shop accepting the order after checking it has the
+# tokens to fill it. A paid order that cannot be filled becomes "refunded", not
+# "cancelled", because the customer's money has already been taken.
 TRANSITIONS = {
     "pending_payment": {"paid", "delivered", "cancelled"},
-    "paid": {"delivered", "refunded"},
+    "paid": {"processing", "delivered", "refunded"},
+    "processing": {"delivered", "refunded"},
     "delivered": {"refunded"},
     "cancelled": set(),
     "refunded": set(),
 }
 
 
-def create(game, uid, server, product_index, pay, coupon=None):
+def create(game, uid, server, product_index, pay, coupon=None, customer_id=None):
     """Price an order server-side, store it as pending, and return it."""
     uid, server = players.validate(game, uid, server)
 
@@ -66,6 +71,8 @@ def create(game, uid, server, product_index, pay, coupon=None):
         "pay_method": pay,
         "status": "pending_payment",
         "created_at": now_iso(),
+        # NULL for a guest checkout; set once the customer signs in.
+        "customer_id": customer_id,
     }
 
     db = get_db()
@@ -160,6 +167,15 @@ def events(order_id):
     rows = get_db().execute(
         "SELECT * FROM order_events WHERE order_id = ? ORDER BY id",
         (str(order_id).upper(),),
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def for_customer(customer_id):
+    """Orders placed while signed in as this customer, newest first."""
+    rows = get_db().execute(
+        "SELECT * FROM orders WHERE customer_id = ? ORDER BY created_at DESC, id",
+        (customer_id,),
     ).fetchall()
     return [dict(row) for row in rows]
 

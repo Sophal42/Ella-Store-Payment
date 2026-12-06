@@ -25,19 +25,25 @@
     <div><dt>Status</dt><dd><span class="pill pill-{{ order.status }}">{{ order.status|humanize }}</span></dd></div>
   </dl>
 
-  {% if payment and payment.status == 'paid' and payment.paid_at %}
-  <p class="order-hint ok">Paid on {{ payment.paid_at|datetime }} UTC.</p>
-  {% elif order.status == 'pending_payment' %}
+  {% if order.status == 'pending_payment' %}
   <p class="order-hint">
     Waiting for payment. <a href="{{ url_for('pages.topup', game_id=order.game_id) }}">Open the {{ order.game_id|game_name }} top-up</a>
     to pay. This page refreshes itself when the payment arrives.
   </p>
-  {% elif order.status in ('paid', 'delivered') %}
-  <p class="order-hint ok">Payment received. We are delivering to your player ID.</p>
+  {% elif order.status == 'paid' %}
+  <p class="order-hint ok">Payment received. The store is checking availability before we deliver.</p>
+  {% elif order.status == 'processing' %}
+  <p class="order-hint ok">Accepted - we are preparing your top-up for delivery.</p>
+  {% elif order.status == 'delivered' %}
+  <p class="order-hint ok">Delivered to your player ID.</p>
   {% elif order.status == 'cancelled' %}
   <p class="order-hint">This order was cancelled, so nothing was charged.</p>
   {% elif order.status == 'refunded' %}
   <p class="order-hint">This order was refunded. The money may take a few days to show on your statement.</p>
+  {% endif %}
+
+  {% if payment and payment.status == 'paid' and payment.paid_at %}
+  <p class="order-hint">Paid on {{ payment.paid_at|datetime }} UTC.</p>
   {% endif %}
 
   <div class="receipt-actions">

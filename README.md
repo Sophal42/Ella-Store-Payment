@@ -91,6 +91,9 @@ Server-rendered Jinja templates with plain CSS and one JS module - no build step
 | `templates/pages/order.html` | the customer's own receipt at `/order/<id>` |
 | `templates/pages/404.html` | not-found page |
 | `templates/pages/error.html` | 405 / 500 page |
+| `templates/account/login.html` | customer sign-in |
+| `templates/account/register.html` | customer sign-up |
+| `templates/account/orders.html` | "My orders" for the signed-in customer |
 | `templates/admin/base.html` | admin shell with sidebar, flashes and logout |
 | `templates/admin/components.html` | macros: `status_badge`, `orders_table`, `pagination` |
 | `templates/admin/dashboard.html` | KPI tiles, 14-day revenue chart, top games, recent orders |
@@ -121,14 +124,32 @@ ellastore/
   routes/
     pages.py                 HTML pages:  /  and  /game/<id>
     api.py                   JSON API:    /api/...
+  account.py                 customer accounts blueprint: /login /register /logout /account
+  security.py                CSRF helpers shared by the storefront forms
   admin/                     admin blueprint (/admin): auth.py (login, CSRF), views.py
   cli.py                     init-admin, seed-demo
-  templates/                 store and admin templates (see above)
+  templates/                 store, account and admin templates (see above)
   static/                    css + js
-tests/                       pytest: pages + API
+tests/                       pytest: pages, API, admin, payments, accounts
 ```
 
 `content.py` still holds the old banner/feature/payment copy if you want to reuse it.
+
+## Customer accounts
+
+Checkout stays guest-first: an account is optional. Signing in only links new orders to a customer
+row so they can be listed again.
+
+| Route | Purpose |
+|---|---|
+| `GET/POST /register` | create an account (email, optional name, 8+ character password) |
+| `GET/POST /login` | sign in; `?next=` may only point inside the site |
+| `POST /logout` | clear the customer session |
+| `GET /account` | "My orders", newest first, linked to `/order/<id>` |
+
+Passwords are hashed with Werkzeug (scrypt), forms carry a CSRF token, and the token is rotated on
+login and logout. Orders placed while signed out keep `customer_id = NULL` and stay reachable through
+the order-number lookup.
 
 ## Adding a game
 
@@ -138,15 +159,23 @@ the home grid, `/game/<id>`, and the API.
 ## Order lifecycle
 
 ```
-pending_payment ──> paid ──> delivered ──> refunded
-        │              └────────> refunded
+pending_payment ──> paid ──> processing ──> delivered ──> refunded
+        │              │            └──────────> refunded
+        │              └──> refunded
         └──> cancelled
 ```
 
 `cancelled` and `refunded` are terminal. The admin panel refuses illegal moves
 (`TRANSITIONS` in `services/orders.py`), so a cancelled order cannot be marked delivered later and
 quietly re-enter the revenue totals. A `pending_payment` order may jump straight to `delivered` for
-customers who pay offline and get marked by hand. Only `paid` and `delivered` count as revenue.
+customers who pay offline and get marked by hand. `paid`, `processing` and `delivered` count as
+revenue.
+
+`paid` is a waiting room: the money is in, but the shop has not yet confirmed it has the tokens to
+fill the order. On the order page the shop either **accepts** (`processing`) or **rejects** it
+(`refunded`, with a reason that is written to the order history). Rejection is a refund rather than a
+cancel because the customer has already paid. The dashboard shows a count of orders waiting for that
+decision.
 
 ## Payments
 

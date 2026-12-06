@@ -723,6 +723,7 @@ input:focus, select:focus { border-color: var(--brand); background: #fff; }
 .pill-pending_payment { background: #fef3c7; color: #92400e; }
 .pill-paid,
 .pill-delivered { background: #ecfdf5; color: #047857; }
+.pill-processing { background: #f5f3ff; color: #5b21b6; }
 .pill-cancelled { background: #f3f4f6; color: #4b5563; }
 .pill-refunded { background: #fee2e2; color: #991b1b; }
 
@@ -813,4 +814,85 @@ select:focus-visible,
   .nav.is-open { display: flex; }
   .nav a { background: #f5f7fb; }
   .nav a.is-active { background: #e6edff; }
+}
+
+/* ---------- customer accounts ---------- */
+.account-nav { display: flex; align-items: center; gap: 12px; margin-left: auto; }
+.account-link { font-size: 13px; font-weight: 600; color: var(--muted); }
+.account-link:hover { color: var(--brand); }
+.account-cta {
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: var(--brand);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+}
+.account-cta:hover { background: var(--brand-dark); }
+.logout-form { margin: 0; }
+.linklike {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.linklike:hover { color: var(--brand); }
+
+.flashes { margin-top: 14px; }
+.flash {
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+.flash-error { border: 1px solid #fecaca; background: #fef2f2; color: #b91c1c; }
+.flash-success { border: 1px solid #a7f3d0; background: #ecfdf5; color: #047857; }
+
+.auth {
+  max-width: 420px;
+  margin: 24px auto 0;
+  padding: 24px;
+  background: var(--card);
+  border: 1px solid #eef1f8;
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+.auth h1 { margin: 0 0 6px; font-size: 22px; }
+.auth-form { margin-top: 12px; }
+.auth-form .btn { width: 100%; margin-top: 18px; }
+.auth-alt { margin: 14px 0 0; color: var(--muted); font-size: 13px; text-align: center; }
+.auth-alt a { color: var(--brand); font-weight: 600; }
+
+.account-page { margin-top: 12px; }
+.table-wrap { overflow-x: auto; }
+.orders-table {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--card);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  font-size: 13px;
+}
+.orders-table th {
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .06em;
+  text-align: left;
+  text-transform: uppercase;
+}
+.orders-table td { padding: 12px; border-bottom: 1px solid #f3f4f8; }
+.orders-table tr:last-child td { border-bottom: 0; }
+.right { text-align: right; }
+.nowrap { white-space: nowrap; }
+.mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; }
+
+@media (max-width: 620px) {
+  .account-nav { width: 100%; justify-content: flex-end; }
 }

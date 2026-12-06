@@ -28,6 +28,8 @@ def summary():
                 COALESCE(SUM(CASE WHEN {_PAID} THEN 1 END), 0)                AS paid_orders,
                 COALESCE(SUM(CASE WHEN status = 'pending_payment' THEN 1 END), 0)     AS pending,
                 COALESCE(SUM(CASE WHEN status = 'pending_payment' THEN total END), 0) AS pending_value,
+                COALESCE(SUM(CASE WHEN status = 'paid' THEN 1 END), 0)                AS awaiting_acceptance,
+                COALESCE(SUM(CASE WHEN status = 'paid' THEN total END), 0)            AS awaiting_value,
                 COALESCE(SUM(CASE WHEN substr(created_at, 1, 10) = ? THEN 1 END), 0)  AS today
             FROM orders""",
         (*PAID_STATUSES, *PAID_STATUSES, _today().isoformat()),

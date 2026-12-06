@@ -1,4 +1,4 @@
-"""ELLASTORE - game top-up web app (Flask application factory)."""
+﻿"""ELLASTORE - game top-up web app (Flask application factory)."""
 
 import os
 from datetime import datetime, timedelta
@@ -50,12 +50,14 @@ def create_app(test_config=None):
     ratelimit.init_app(app)
     security.init_app(app)
 
+    from .account import bp as account_bp
     from .admin import bp as admin_bp
     from .routes import api, pages
 
     app.register_blueprint(pages.bp)
     app.register_blueprint(api.bp)
     app.register_blueprint(admin_bp)
+    app.register_blueprint(account_bp)
 
     _register_template_helpers(app)
     return app
@@ -70,10 +72,15 @@ def _register_template_helpers(app):
     @app.context_processor
     def inject_store():
         # Used by the header menu, the footer, and the receipt's demo button.
+        from . import csrf
+        from .account import current_customer
+
         return {
             "store": content.STORE,
             "nav_games": all_games(),
             "payment_demo": current_app.config.get("PAYMENT_DEMO", True),
+            "current_customer": current_customer(),
+            "csrf_token": csrf.csrf_token,
         }
 
 
@@ -83,3 +90,4 @@ def _format_datetime(value):
         return datetime.fromisoformat(value).strftime("%d %b %Y, %H:%M")
     except (TypeError, ValueError):
         return ""
+

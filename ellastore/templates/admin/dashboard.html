@@ -9,6 +9,11 @@
   <div class="tile"><p>Revenue (all time)</p><strong>{{ stats.revenue|money }}</strong><small>{{ stats.paid_orders }} paid orders</small></div>
   <div class="tile"><p>Avg. order value</p><strong>{{ stats.avg_order|money }}</strong></div>
   <div class="tile"><p>Awaiting payment</p><strong>{{ stats.pending }}</strong><small>{{ stats.pending_value|money }} outstanding</small></div>
+  <div class="tile {{ 'tile-alert' if stats.awaiting_acceptance }}">
+    <p>Awaiting acceptance</p>
+    <strong>{{ stats.awaiting_acceptance }}</strong>
+    <small>{% if stats.awaiting_acceptance %}<a href="{{ url_for('admin.order_list', status='paid') }}">{{ stats.awaiting_value|money }} to check</a>{% else %}nothing to check{% endif %}</small>
+  </div>
   <div class="tile"><p>Orders today</p><strong>{{ stats.today }}</strong><small>{{ stats.orders }} all time &middot; {{ stats.subscribers }} subscribers</small></div>
 </div>
 

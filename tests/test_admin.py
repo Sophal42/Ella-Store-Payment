@@ -256,3 +256,60 @@ def test_dashboard_chart_can_change_its_window(client):
     # Anything outside the offered windows falls back to the default.
     html = client.get("/admin/?days=999").get_data(as_text=True)
     assert "last 14 days" in html
+
+
+def test_paid_order_offers_accept_and_reject(client):
+    order = place_order(client)
+    login(client)
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "paid", "csrf_token": csrf(client)})
+
+    html = client.get(f"/admin/orders/{order['id']}").get_data(as_text=True)
+    assert "Accept order" in html
+    assert "Reject and refund" in html
+
+
+def test_accepting_a_paid_order_moves_it_to_processing(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "paid", "csrf_token": token})
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "processing", "note": "Accepted - stock reserved", "csrf_token": token})
+
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "processing"
+        assert orders.events(order["id"])[-1]["note"] == "Accepted - stock reserved"
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "delivered", "csrf_token": token})
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "delivered"
+
+
+def test_rejecting_a_paid_order_refunds_it_with_the_reason(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "paid", "csrf_token": token})
+    client.post(f"/admin/orders/{order['id']}/status",
+                data={"status": "refunded", "note": "Out of stock", "csrf_token": token})
+
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "refunded"
+        assert orders.events(order["id"])[-1]["note"] == "Out of stock"
+
+
+def test_processing_still_counts_as_revenue(client, app):
+    order = place_order(client)
+    login(client)
+    token = csrf(client)
+
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "paid", "csrf_token": token})
+    client.post(f"/admin/orders/{order['id']}/status", data={"status": "processing", "csrf_token": token})
+
+    with app.app_context():
+        stats = reports.summary()
+    assert stats["revenue"] == 4.99
+    assert stats["awaiting_acceptance"] == 0

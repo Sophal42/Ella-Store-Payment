@@ -15,6 +15,7 @@
         <th class="right">Total</th>
         <th>Status</th>
         <th>Created</th>
+        {%- if not compact %}<th class="right">Action</th>{% endif %}
       </tr>
     </thead>
     <tbody>
@@ -31,6 +32,27 @@
         <td class="right mono">{{ o.total|money }}{% if o.coupon %}<small>{{ o.coupon }}</small>{% endif %}</td>
         <td>{{ status_badge(o.status) }}</td>
         <td class="muted nowrap">{{ o.created_at|datetime }}</td>
+        {%- if not compact %}
+        <td class="right nowrap">
+          {%- if o.status == 'paid' %}
+          <form method="post" action="{{ url_for('admin.order_status', order_id=o.id) }}" class="row-action">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="processing">
+            <input type="hidden" name="note" value="Accepted - stock reserved">
+            <button class="btn sm primary" type="submit">Accept</button>
+          </form>
+          {%- elif o.status == 'processing' %}
+          <form method="post" action="{{ url_for('admin.order_status', order_id=o.id) }}" class="row-action">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+            <input type="hidden" name="status" value="delivered">
+            <input type="hidden" name="note" value="Delivered to player">
+            <button class="btn sm" type="submit">Deliver</button>
+          </form>
+          {%- else %}
+          <span class="muted">&ndash;</span>
+          {%- endif %}
+        </td>
+        {%- endif %}
       </tr>
       {%- endfor %}
     </tbody>

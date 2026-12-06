@@ -1,5 +1,5 @@
 {% extends "admin/base.html" %}
-{% from "admin/components.html" import orders_table, pagination %}
+{% from "admin/components.html" import orders_table, pagination with context %}
 {% block title %}Orders{% endblock %}
 {% block heading %}Orders{% endblock %}
 {% block subheading %}<p class="sub">{{ total }} matching order{{ 's' if total != 1 }}</p>{% endblock %}

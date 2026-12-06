@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block title %}My orders - ELLASTORE{% endblock %}
+
+{% block content %}
+<section class="account-page">
+  <div class="section-head">
+    <h1>My orders</h1>
+    <span class="muted">{{ customer.email }}</span>
+  </div>
+
+  {% if history %}
+  <div class="table-wrap">
+    <table class="orders-table">
+      <thead>
+        <tr>
+          <th>Order</th>
+          <th>Item</th>
+          <th class="right">Total</th>
+          <th>Status</th>
+          <th>Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {%- for o in history %}
+        <tr>
+          <td><a class="mono" href="{{ url_for('pages.order_receipt', order_id=o.id) }}">#{{ o.id }}</a></td>
+          <td>{{ o.item }}</td>
+          <td class="right mono">{{ o.total|money }}</td>
+          <td><span class="pill pill-{{ o.status }}">{{ o.status|humanize }}</span></td>
+          <td class="muted nowrap">{{ o.created_at|datetime }}</td>
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty">No orders yet. <a href="{{ url_for('pages.home') }}">Pick a game</a> to start.</p>
+  {% endif %}
+</section>
+{% endblock %}
