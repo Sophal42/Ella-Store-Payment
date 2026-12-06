@@ -39,6 +39,10 @@ def create(game, uid, server, product_index, pay, coupon=None):
     product = game.product(product_index)
     if product is None:
         raise ValidationError("Please choose a product")
+    # `pay` arrives as JSON. A list is unhashable and would raise out of the
+    # dict lookup below, so reject anything that is not a string first.
+    if not isinstance(pay, str):
+        raise ValidationError("Choose a payment method")
     if pay in RETIRED_PAY_METHODS:
         raise ValidationError(RETIRED_PAY_METHODS[pay])
     if pay not in PAY_METHODS:

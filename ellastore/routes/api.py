@@ -25,7 +25,10 @@ def payload():
 
 
 def game_from(data):
-    game = get_game(data.get("game_id"))
+    game_id = data.get("game_id")
+    # A JSON list or object is unhashable, and the id goes straight into a dict
+    # lookup, so anything that is not a string cannot name a game.
+    game = get_game(game_id) if isinstance(game_id, str) else None
     if game is None:
         raise ValidationError("Game not found")
     return game

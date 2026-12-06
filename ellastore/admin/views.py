@@ -120,6 +120,17 @@ ORDER_COLUMNS = ("id", "created_at", "status", "game_id", "item", "player_id",
                  "coupon", "pay_method")
 
 
+def _csv_cell(value):
+    """Stop a spreadsheet from evaluating a cell as a formula.
+
+    Excel and Sheets treat a leading =, +, - or @ as the start of a formula, so
+    a subscriber address such as =1+1@example.com would run when the export is
+    opened. Prefixing an apostrophe keeps the text as text.
+    """
+    text = "" if value is None else str(value)
+    return "'" + text if text.startswith(("=", "+", "-", "@")) else text
+
+
 @bp.route("/orders.csv")
 @login_required
 def order_csv():
@@ -131,7 +142,7 @@ def order_csv():
     writer = csv.writer(buffer)
     writer.writerow(ORDER_COLUMNS)
     for row in rows:
-        writer.writerow([row[column] for column in ORDER_COLUMNS])
+        writer.writerow([_csv_cell(row[column]) for column in ORDER_COLUMNS])
 
     return Response(
         buffer.getvalue(),
@@ -181,7 +192,7 @@ def subscriber_csv():
     writer = csv.writer(buffer)
     writer.writerow(["email", "subscribed_at"])
     for subscriber in subscribers.all_subscribers():
-        writer.writerow([subscriber["email"], subscriber["created_at"]])
+        writer.writerow([_csv_cell(subscriber["email"]), _csv_cell(subscriber["created_at"])])
 
     return Response(
         buffer.getvalue(),

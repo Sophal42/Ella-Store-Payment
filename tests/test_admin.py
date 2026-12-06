@@ -256,3 +256,23 @@ def test_dashboard_chart_can_change_its_window(client):
     # Anything outside the offered windows falls back to the default.
     html = client.get("/admin/?days=999").get_data(as_text=True)
     assert "last 14 days" in html
+
+
+def test_non_ascii_login_input_is_rejected_not_crashed(client):
+    token = csrf(client)
+
+    r = client.post("/admin/login", data={"username": "អ្នកប្រើ", "password": PASSWORD, "csrf_token": token})
+    assert r.status_code == 200
+    assert b"Invalid username or password" in r.data
+
+    # The CSRF field is free text too, and a wrong one is a 400, not a crash.
+    r = client.post("/admin/login", data={"username": "admin", "password": PASSWORD, "csrf_token": "ខុស"})
+    assert r.status_code == 400
+
+
+def test_subscribers_csv_escapes_formula_cells(client):
+    client.post("/api/subscribe", json={"email": "=1+1@example.com"})
+    login(client)
+
+    body = client.get("/admin/subscribers.csv").get_data(as_text=True)
+    assert "'=1+1@example.com" in body

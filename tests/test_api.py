@@ -41,6 +41,16 @@ def test_order_validation(client):
     assert post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay="khqr", coupon="BAD")[1]["error"] == "Invalid coupon code"
 
 
+def test_malformed_json_types_are_a_400_not_a_500(client):
+    # The game id is used as a dict key and `pay` is tested for membership. A
+    # list is unhashable in both places, so it used to raise out of the view.
+    status, body = post(client, "/api/orders", game_id=[], uid="888888", item=0, pay="khqr")
+    assert status == 400 and body["error"] == "Game not found"
+
+    status, body = post(client, "/api/orders", game_id="pubg", uid="888888", item=0, pay=[])
+    assert status == 400 and body["error"] == "Choose a payment method"
+
+
 def test_rejected_order_is_not_stored(client, app):
     from ellastore.services import orders
 

@@ -41,7 +41,10 @@ def sign(body, secret):
 def verify(body, signature, secret):
     if not signature:
         return False
-    return hmac.compare_digest(sign(body, secret), str(signature).strip().lower())
+    # compare_digest refuses str with non-ASCII characters, and the header is
+    # whatever the caller sent, so compare the encoded bytes instead.
+    sent = str(signature).strip().lower().encode("utf-8")
+    return hmac.compare_digest(sign(body, secret).encode("utf-8"), sent)
 
 
 def get(payment_id):
@@ -125,8 +128,10 @@ def handle(body, signature, secret):
     if payment is None:
         raise ValidationError("Unknown payment")
 
-    # Providers retry callbacks. A repeat for a settled payment is a no-op.
-    if payment["status"] == "paid" and status == "paid":
+    # Providers retry callbacks. A repeat for a settled payment is a no-op,
+    # whichever status it carries: a late "failed" must not undo money we have
+    # already taken.
+    if payment["status"] == "paid":
         return get_order(payment["order_id"])
 
     if status != "paid":
@@ -152,6 +157,13 @@ def handle(body, signature, secret):
         "UPDATE payments SET status = 'paid', paid_at = ? WHERE id = ?",
         (now_iso(), payment["id"]),
     )
+    # The shop may have marked the order delivered by hand while the intent was
+    # still pending; the callback is late good news, not a reason to move it
+    # back to paid (which the admin panel itself refuses to do).
+    if order["status"] != "pending_payment":
+        db.commit()
+        return get_order(order["id"])
+
     db.execute("UPDATE orders SET status = 'paid' WHERE id = ?", (order["id"],))
     db.commit()
     record_event(order["id"], "paid", actor="payment", note=f"Payment {payment['id']} confirmed")
