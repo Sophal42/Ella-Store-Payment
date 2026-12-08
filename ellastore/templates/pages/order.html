@@ -50,4 +50,24 @@
     <a class="btn primary" href="{{ url_for('pages.home') }}">Back to games</a>
   </div>
 </section>
+
+{% if order.status == 'pending_payment' %}
+<section class="card pay-now" data-order-pay data-order-id="{{ order.id }}">
+  <h2 class="pay-now-title">Pay for this order</h2>
+  <p class="muted">This page refreshes itself once the payment is confirmed.</p>
+
+  <button type="button" class="btn primary pay-now-start" data-order-pay-start>Show payment QR</button>
+
+  <div class="pay-panel" data-order-pay-panel hidden>
+    <p class="pay-lead">Scan with any Bakong-supported app.</p>
+    <img class="pay-qr" data-qr alt="Payment QR code" width="220" height="220">
+    <p class="pay-qr-text mono" data-qr-text></p>
+    <p class="pay-amount">Amount due <strong data-pay-amount></strong></p>
+    {% if payment_demo %}
+    <button type="button" class="btn ghost" data-simulate>I have paid (demo)</button>
+    <p class="fineprint">Demo mode: the button fakes the bank's confirmation.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
 {% endblock %}

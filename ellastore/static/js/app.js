@@ -40,6 +40,55 @@ $$('form[data-subscribe]').forEach(form => {
   });
 });
 
+/* ---------- pay an order from its saved receipt ---------- */
+function initOrderPay() {
+  const root = $('[data-order-pay]');
+  if (!root) return;
+
+  const id = root.dataset.orderId;
+  const panel = $('[data-order-pay-panel]', root);
+  const startButton = $('[data-order-pay-start]', root);
+  let payment = null;
+
+  startButton.addEventListener('click', async () => {
+    startButton.disabled = true;
+    const res = await api(`/api/orders/${id}/payment`, {});
+    startButton.disabled = false;
+
+    if (!res.ok) {
+      toast(res.error);
+      return;
+    }
+
+    payment = res.payment;
+    $('[data-qr]', root).src = payment.qr_svg;
+    $('[data-qr-text]', root).textContent = payment.qr;
+    $('[data-pay-amount]', root).textContent = money(payment.amount);
+    panel.hidden = false;
+    startButton.hidden = true;
+    panel.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  $('[data-simulate]', root)?.addEventListener('click', async event => {
+    if (!payment) return;
+
+    const button = event.currentTarget;
+    button.disabled = true;
+    const res = await api(`/api/payments/${payment.id}/demo-confirm`, {});
+    button.disabled = false;
+
+    if (!res.ok) {
+      toast(res.error);
+      return;
+    }
+
+    // The receipt already polls the order and reloads when the status moves.
+    toast('Payment received. Updating your order...', 2500);
+  });
+}
+
+initOrderPay();
+
 /* ---------- order receipt: refresh when the payment lands ---------- */
 function initOrderLive() {
   const root = $('[data-order-live]');
