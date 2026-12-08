@@ -920,3 +920,5 @@ select:focus-visible,
 html[lang="km"] body { font-family: "Noto Sans Khmer", Inter, system-ui, sans-serif; }
 
 .pill-expired { background: #f3f4f6; color: #6b7280; }
+
+.pill-delivery_failed { background: #fef2f2; color: #991b1b; }

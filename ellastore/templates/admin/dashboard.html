@@ -14,6 +14,11 @@
     <strong>{{ stats.awaiting_acceptance }}</strong>
     <small>{% if stats.awaiting_acceptance %}<a href="{{ url_for('admin.order_list', status='paid') }}">{{ stats.awaiting_value|money }} to check</a>{% else %}nothing to check{% endif %}</small>
   </div>
+  <div class="tile {{ 'tile-danger' if stats.failed_deliveries }}">
+    <p>Delivery failed</p>
+    <strong>{{ stats.failed_deliveries }}</strong>
+    <small>{% if stats.failed_deliveries %}<a href="{{ url_for('admin.order_list', status='delivery_failed') }}">needs a retry or refund</a>{% else %}none failing{% endif %}</small>
+  </div>
   <div class="tile"><p>Orders today</p><strong>{{ stats.today }}</strong><small>{{ stats.orders }} all time &middot; {{ stats.subscribers }} subscribers</small></div>
 </div>
 

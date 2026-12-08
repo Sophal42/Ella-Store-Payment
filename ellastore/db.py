@@ -73,6 +73,21 @@ CREATE TABLE IF NOT EXISTS order_events (
 );
 
 CREATE INDEX IF NOT EXISTS order_events_order ON order_events (order_id, id);
+
+-- One row per attempt to hand a paid order to the supplier. Kept separate from
+-- order_events because an order can have several failed attempts before one
+-- succeeds, and the failure message is worth keeping for support.
+CREATE TABLE IF NOT EXISTS supplier_requests (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id    TEXT NOT NULL,
+    attempt     INTEGER NOT NULL,
+    result      TEXT NOT NULL,
+    supplier_ref TEXT,
+    message     TEXT,
+    created_at  TEXT NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS supplier_requests_order ON supplier_requests (order_id, id);
 """
 
 

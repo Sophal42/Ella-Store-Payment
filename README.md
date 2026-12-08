@@ -160,7 +160,10 @@ the home grid, `/game/<id>`, and the API.
 
 ```
 pending_payment ──> paid ──> processing ──> delivered ──> refunded
-        │              │            └──────────> refunded
+        │              │            │            └────────> refunded
+        │              │            ├──> delivery_failed ──> processing (retry)
+        │              │            │                    └─> refunded
+        │              │            └──> refunded
         │              └──> refunded
         ├──> cancelled
         └──> expired
@@ -182,6 +185,18 @@ The sweep runs on the first request after every 30 seconds, and `flask --app ell
 does the same thing from cron if a deployment prefers that. Expiring only moves the order to
 `expired` and appends an `order_events` row; no money moves, and the status is outside
 `PAID_STATUSES`, so revenue is unaffected.
+
+### Delivery
+
+Accepting an order (`paid` -> `processing`) hands it straight to the supplier. No real API is
+connected, so `services/suppliers.py` is a sandbox with the same shape: it answers success or
+failure, the caller retries up to three times, and every attempt is stored in `supplier_requests`.
+Three failures put the order in `delivery_failed`, which the dashboard counts and the order page
+offers to retry.
+
+The sandbox rejects player IDs ending in `0`, so the failure path can be demonstrated on purpose
+rather than by luck. Swapping in a real supplier means replacing `_sandbox_send()` and leaving the
+retry and status logic alone.
 
 `paid` is a waiting room: the money is in, but the shop has not yet confirmed it has the tokens to
 fill the order. On the order page the shop either **accepts** (`processing`) or **rejects** it

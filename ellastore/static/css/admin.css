@@ -423,3 +423,7 @@ select:focus-visible,
 }
 
 .status-expired { border-color: #e5e7eb; background: #f3f4f6; color: #4b5563; }
+
+.status-delivery_failed { border-color: #fecaca; background: #fef2f2; color: #991b1b; }
+.tile-danger { border-color: #fecaca; background: #fef2f2; }
+.tile-danger strong { color: #b91c1c; }

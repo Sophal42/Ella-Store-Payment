@@ -54,6 +54,14 @@
       <button class="btn primary" type="submit">Mark delivered</button>
     </form>
     <p class="decision-note">Send the top-up to the player, then mark the order delivered.</p>
+    {% elif order.status == 'delivery_failed' %}
+    <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="decision-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="hidden" name="status" value="processing">
+      <input type="hidden" name="note" value="Retry delivery">
+      <button class="btn primary" type="submit">Retry delivery</button>
+    </form>
+    <p class="decision-note">The supplier failed three times. Retrying runs the delivery again.</p>
     {% endif %}
 
     <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="status-form">

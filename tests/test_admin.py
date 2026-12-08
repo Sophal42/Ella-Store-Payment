@@ -269,7 +269,7 @@ def test_paid_order_offers_accept_and_reject(client):
     assert "Reject and refund" in html
 
 
-def test_accepting_a_paid_order_moves_it_to_processing(client, app):
+def test_accepting_a_paid_order_sends_it_to_the_supplier(client, app):
     order = place_order(client)
     login(client)
     token = csrf(client)
@@ -278,13 +278,12 @@ def test_accepting_a_paid_order_moves_it_to_processing(client, app):
     client.post(f"/admin/orders/{order['id']}/status",
                 data={"status": "processing", "note": "Accepted - stock reserved", "csrf_token": token})
 
-    with app.app_context():
-        assert orders.get(order["id"])["status"] == "processing"
-        assert orders.events(order["id"])[-1]["note"] == "Accepted - stock reserved"
-
-    client.post(f"/admin/orders/{order['id']}/status", data={"status": "delivered", "csrf_token": token})
+    # Accepting hands the order to the supplier, which succeeds for this ID.
     with app.app_context():
         assert orders.get(order["id"])["status"] == "delivered"
+        statuses = [event["status"] for event in orders.events(order["id"])]
+
+    assert statuses == ["pending_payment", "paid", "processing", "delivered"]
 
 
 def test_rejecting_a_paid_order_refunds_it_with_the_reason(client, app):

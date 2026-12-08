@@ -16,7 +16,8 @@ RETIRED_PAY_METHODS = {
 }
 
 # Every status an order can be moved to from the admin panel.
-STATUSES = ("pending_payment", "paid", "processing", "delivered", "expired", "cancelled", "refunded")
+STATUSES = ("pending_payment", "paid", "processing", "delivered", "delivery_failed",
+            "expired", "cancelled", "refunded")
 # Revenue in the reports counts only these.
 PAID_STATUSES = ("paid", "processing", "delivered")
 
@@ -34,7 +35,10 @@ EXPIRY_MINUTES = 10
 TRANSITIONS = {
     "pending_payment": {"paid", "delivered", "cancelled", "expired"},
     "paid": {"processing", "delivered", "refunded"},
-    "processing": {"delivered", "refunded"},
+    "processing": {"delivered", "delivery_failed", "refunded"},
+    # A failed delivery can be retried by an operator, settled by hand after
+    # checking with the supplier, or refunded.
+    "delivery_failed": {"processing", "delivered", "refunded"},
     "delivered": {"refunded"},
     "expired": set(),
     "cancelled": set(),

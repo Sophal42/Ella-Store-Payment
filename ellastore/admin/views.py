@@ -8,7 +8,7 @@ from datetime import datetime
 from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
 from ..catalog import all_games, get_game
-from ..services import ValidationError, orders, reports, subscribers
+from ..services import ValidationError, orders, reports, subscribers, suppliers
 from . import bp
 from .auth import login_required
 
@@ -173,6 +173,17 @@ def order_status(order_id):
     note = (request.form.get("note") or "").strip() or None
     try:
         orders.update_status(order_id, status, actor=session.get("admin"), note=note)
+
+        # Accepting an order (or retrying a failed one) hands it to the supplier.
+        if status == "processing":
+            result = suppliers.deliver(order_id)
+            if result == "delivered":
+                flash(f"Order {order_id} delivered by the supplier.", "success")
+            else:
+                flash(f"Supplier could not fill order {order_id} after "
+                      f"{suppliers.MAX_ATTEMPTS} attempts.", "error")
+            return redirect(url_for("admin.order_detail", order_id=order_id))
+
         flash(f"Order {order_id} marked as {status.replace('_', ' ')}", "success")
     except ValidationError as err:
         flash(str(err), "error")
