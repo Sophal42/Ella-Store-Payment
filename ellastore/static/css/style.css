@@ -905,3 +905,16 @@ select:focus-visible,
 }
 .pay-now-title { margin: 0 0 4px; font-size: 18px; }
 .pay-now-start { margin-top: 12px; }
+
+/* Language switch */
+.lang-switch {
+  padding: 5px 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.lang-switch:hover { border-color: var(--brand); color: var(--brand); }
+html[lang="km"] body { font-family: "Noto Sans Khmer", Inter, system-ui, sans-serif; }

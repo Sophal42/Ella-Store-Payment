@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ lang }}">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -13,23 +13,23 @@
 </head>
 <body>
 
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main">{{ t('a11y.skip') }}</a>
 
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="{{ url_for('pages.home') }}">ELLA<span>STORE</span></a>
 
     <button type="button" class="menu-toggle" data-menu-toggle aria-expanded="false"
-            aria-controls="gameMenu" aria-label="Games menu">
+            aria-controls="gameMenu" aria-label="{{ t('nav.menu') }}">
       <span></span><span></span><span></span>
     </button>
 
     <form class="search" action="{{ url_for('pages.home') }}" method="get" role="search">
       <input id="searchInput" name="q" type="search" value="{{ query or '' }}"
-             placeholder="Search games..." aria-label="Search games">
+             placeholder="{{ t('nav.search') }}" aria-label="{{ t('nav.search') }}">
     </form>
 
-    <nav class="nav" id="gameMenu" aria-label="Games">
+    <nav class="nav" id="gameMenu" aria-label="{{ t('nav.games') }}">
       {%- for g in nav_games %}
       <a href="{{ url_for('pages.topup', game_id=g.id) }}"
          class="{{ 'is-active' if request.view_args and request.view_args.get('game_id') == g.id else '' }}">{{ g.name }}</a>
@@ -37,15 +37,17 @@
     </nav>
 
     <div class="account-nav">
+      <a class="lang-switch" href="{{ url_for('pages.set_lang', code=alt_lang) }}"
+         title="{{ alt_label_title }}" hreflang="{{ alt_lang }}">{{ alt_label }}</a>
       {%- if current_customer %}
-      <a class="account-link" href="{{ url_for('account.orders_page') }}">My orders</a>
+      <a class="account-link" href="{{ url_for('account.orders_page') }}">{{ t('nav.orders') }}</a>
       <form method="post" action="{{ url_for('account.logout') }}" class="logout-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button type="submit" class="linklike">Log out</button>
+        <button type="submit" class="linklike">{{ t('nav.logout') }}</button>
       </form>
       {%- else %}
-      <a class="account-link" href="{{ url_for('account.login_form') }}">Log in</a>
-      <a class="account-cta" href="{{ url_for('account.register_form') }}">Sign up</a>
+      <a class="account-link" href="{{ url_for('account.login_form') }}">{{ t('nav.login') }}</a>
+      <a class="account-cta" href="{{ url_for('account.register_form') }}">{{ t('nav.signup') }}</a>
       {%- endif %}
     </div>
   </div>
@@ -69,20 +71,22 @@
   <div class="wrap footer-inner">
     <div>
       <p class="footer-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
-      <p class="footer-note">{{ store.blurb }} Secure payment.<br>&copy; {{ store.year }} {{ store.name }}.</p>
+      <p class="footer-note">{{ store.blurb }} {{ t('footer.secure') }}<br>&copy; {{ store.year }} {{ store.name }}.</p>
     </div>
 
     <div class="footer-forms">
       <form class="track" data-track-order>
-        <label class="sr-only" for="orderNumber">Order number</label>
-        <input id="orderNumber" name="order" autocomplete="off" placeholder="Order # e.g. 4F2A9C7B1D3E"
-               aria-label="Order number">
-        <button type="submit">Track</button>
+        <label class="sr-only" for="orderNumber">{{ t('footer.order_label') }}</label>
+        <input id="orderNumber" name="order" autocomplete="off"
+               placeholder="{{ t('footer.track_placeholder') }}"
+               aria-label="{{ t('footer.order_label') }}">
+        <button type="submit">{{ t('footer.track') }}</button>
       </form>
 
       <form class="subscribe" data-subscribe>
-        <input name="email" type="email" required placeholder="Enter your email" aria-label="Email">
-        <button type="submit">Subscribe</button>
+        <input name="email" type="email" required
+               placeholder="{{ t('footer.email_placeholder') }}" aria-label="{{ t('footer.email_placeholder') }}">
+        <button type="submit">{{ t('footer.subscribe') }}</button>
       </form>
     </div>
   </div>

@@ -1,4 +1,4 @@
-﻿"""ELLASTORE - game top-up web app (Flask application factory)."""
+"""ELLASTORE - game top-up web app (Flask application factory)."""
 
 import os
 from datetime import datetime, timedelta
@@ -72,8 +72,13 @@ def _register_template_helpers(app):
     @app.context_processor
     def inject_store():
         # Used by the header menu, the footer, and the receipt's demo button.
-        from . import csrf
+        from flask import request
+
+        from . import csrf, i18n
         from .account import current_customer
+
+        lang = i18n.normalise(request.cookies.get("lang"))
+        t = i18n.translator(lang)
 
         return {
             "store": content.STORE,
@@ -81,6 +86,11 @@ def _register_template_helpers(app):
             "payment_demo": current_app.config.get("PAYMENT_DEMO", True),
             "current_customer": current_customer(),
             "csrf_token": csrf.csrf_token,
+            "lang": lang,
+            "t": t,
+            "alt_lang": "km" if lang == "en" else "en",
+            "alt_label": t("lang.switch"),
+            "alt_label_title": t("lang.switch_label"),
         }
 
 

@@ -1,8 +1,8 @@
 """Storefront pages."""
 
-from flask import Blueprint, abort, jsonify, render_template, request
+from flask import Blueprint, abort, jsonify, redirect, render_template, request, url_for
 
-from .. import content
+from .. import content, i18n
 from ..catalog import get_game, search_games
 from ..services import orders, payments
 
@@ -44,6 +44,21 @@ def order_receipt(order_id):
         order=order,
         payment=payments.latest_for_order(order["id"]),
     )
+
+
+@bp.get("/lang/<code>")
+def set_lang(code):
+    """Remember the chosen language in a cookie, then go back where we were."""
+    target = request.referrer or ""
+    if not target.startswith(request.host_url):
+        target = url_for("pages.home")
+
+    response = redirect(target)
+    response.set_cookie(
+        "lang", i18n.normalise(code),
+        max_age=60 * 60 * 24 * 365, path="/", samesite="Lax", httponly=True,
+    )
+    return response
 
 
 @bp.app_errorhandler(404)

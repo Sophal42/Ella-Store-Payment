@@ -23,10 +23,14 @@ SLIDES = (
 )
 
 FEATURES = (
-    {"icon": "bolt", "title": "Instant Delivery", "text": "Direct to Player ID immediately."},
-    {"icon": "shield-badge", "title": "Secure Payment", "text": "100% safe & protected."},
-    {"icon": "headset", "title": "24/7 Support", "text": "Always here to help you."},
-    {"icon": "tag", "title": "Best Prices", "text": "Lowest rates for games."},
+    {"icon": "bolt", "title": "Instant Delivery", "text": "Direct to Player ID immediately.",
+     "title_km": "ដឹកជញ្ជូនភ្លាមៗ", "text_km": "ចូលទៅ Player ID ភ្លាមៗ។"},
+    {"icon": "shield-badge", "title": "Secure Payment", "text": "100% safe & protected.",
+     "title_km": "ការទូទាត់មានសុវត្ថិភាព", "text_km": "មានសុវត្ថិភាព ១០០%។"},
+    {"icon": "headset", "title": "24/7 Support", "text": "Always here to help you.",
+     "title_km": "គាំទ្រ ២៤/៧", "text_km": "យើងខ្ញុំនៅទីនេះជានិច្ចដើម្បីជួយ។"},
+    {"icon": "tag", "title": "Best Prices", "text": "Lowest rates for games.",
+     "title_km": "តម្លៃល្អបំផុត", "text_km": "អត្រាទាបបំផុតសម្រាប់ហ្គេម។"},
 )
 
 PAYMENT_METHODS = (

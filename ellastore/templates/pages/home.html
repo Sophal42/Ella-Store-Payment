@@ -1,11 +1,11 @@
 {% extends "base.html" %}
-{% block title %}ELLASTORE - Game Top-up{% endblock %}
+{% block title %}ELLASTORE - {{ t('home.topup') }}{% endblock %}
 
 {% block content %}
 <section class="hero">
-  <p class="eyebrow">Instant top-up</p>
-  <h1>Top up your favourite game in seconds.</h1>
-  <p class="lede">Pay with ABA KHQR. Delivered straight to your player ID.</p>
+  <p class="eyebrow">{{ t('home.eyebrow') }}</p>
+  <h1>{{ t('home.title') }}</h1>
+  <p class="lede">{{ t('home.lede') }}</p>
 </section>
 
 <section class="promo" data-carousel aria-roledescription="carousel" aria-label="Promotions">
@@ -34,8 +34,8 @@
 
 <section class="section">
   <div class="section-head">
-    <h2>{% if query %}Results for "{{ query }}"{% else %}Games{% endif %}</h2>
-    <span class="muted">{{ games|length }} available</span>
+    <h2>{% if query %}{{ t('home.results', query=query) }}{% else %}{{ t('home.games') }}{% endif %}</h2>
+    <span class="muted">{{ t('home.available', count=games|length) }}</span>
   </div>
 
   {% if games %}
@@ -48,10 +48,11 @@
           <span class="game-logo">{{ game.logo|join(' ') }}</span>
         </span>
         <span class="game-name">{{ game.name }}</span>
-        <span class="game-cta">Top up</span>
+        <span class="game-cta">{{ t('home.topup') }}</span>
       </a>
       <button type="button" class="fav" data-fav="{{ game.id }}" aria-pressed="false"
-              aria-label="Favourite {{ game.name }}" title="Favourite {{ game.name }}">
+              aria-label="{{ t('home.favourite', name=game.name) }}"
+              title="{{ t('home.favourite', name=game.name) }}">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true">
           <path d="M12 20.5S4.5 15.8 2.8 11.7A5 5 0 0 1 12 7.1a5 5 0 0 1 9.2 4.6C19.5 15.8 12 20.5 12 20.5Z"/>
         </svg>
@@ -60,16 +61,18 @@
     {%- endfor %}
   </div>
   {% else %}
-  <p class="empty">No games match "{{ query }}". <a href="{{ url_for('pages.home') }}">Clear search</a></p>
+  <p class="empty">{{ t('home.empty', query=query) }} <a href="{{ url_for('pages.home') }}">{{ t('home.clear') }}</a></p>
   {% endif %}
 </section>
 
 <section class="section">
   <div class="section-head">
-    <h2>Why choose us</h2>
+    <h2>{{ t('home.why') }}</h2>
   </div>
   <div class="feature-grid">
     {%- for f in features %}
+    {%- set title = f.title_km if (lang == 'km' and f.title_km) else f.title %}
+    {%- set text = f.text_km if (lang == 'km' and f.text_km) else f.text %}
     <article class="feature">
       <span class="feature-icon" aria-hidden="true">
         {%- if f.icon == 'bolt' %}
@@ -82,8 +85,8 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 12V4h8l9 9-8 8-9-9Z"/><circle cx="7.5" cy="8.5" r="1.3"/></svg>
         {%- endif %}
       </span>
-      <strong>{{ f.title }}</strong>
-      <p>{{ f.text }}</p>
+      <strong>{{ title }}</strong>
+      <p>{{ text }}</p>
     </article>
     {%- endfor %}
   </div>
