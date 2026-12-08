@@ -92,6 +92,7 @@ STRINGS = {
         "order.delivered": "Delivered to your player ID.",
         "order.cancelled": "This order was cancelled, so nothing was charged.",
         "order.refunded": "This order was refunded. The money may take a few days to show on your statement.",
+        "order.expired": "The payment window closed before the money arrived, so nothing was charged. Start a new order if you still want the top-up.",
         "order.paid_on": "Paid on {date} UTC.",
         "order.pay_heading": "Pay for this order",
         "order.pay_hint": "This page refreshes itself once the payment is confirmed.",
@@ -129,6 +130,7 @@ STRINGS = {
         "status.delivered": "Delivered",
         "status.cancelled": "Cancelled",
         "status.refunded": "Refunded",
+        "status.expired": "Expired",
 
         # errors
         "error.not_found": "Page not found",
@@ -224,6 +226,7 @@ STRINGS = {
         "order.delivered": "បានដឹកជញ្ជូនទៅ Player ID របស់អ្នក។",
         "order.cancelled": "ការបញ្ជាទិញនេះត្រូវបានបោះបង់ ដូច្នេះមិនមានការគិតថ្លៃទេ។",
         "order.refunded": "ការបញ្ជាទិញនេះត្រូវបានបង្វិលប្រាក់។ អាចចំណាយពេលពីរបីថ្ងៃ។",
+        "order.expired": "ផុតពេលកំណត់បង់ប្រាក់ ដូច្នេះមិនមានការគិតថ្លៃទេ។ សូមចាប់ផ្តើមការបញ្ជាទិញថ្មី។",
         "order.paid_on": "បានបង់នៅ {date} UTC។",
         "order.pay_heading": "បង់ប្រាក់សម្រាប់ការបញ្ជាទិញនេះ",
         "order.pay_hint": "ទំព័រនេះផ្ទុកឡើងវិញពេលការបង់ប្រាក់ត្រូវបានបញ្ជាក់។",
@@ -259,6 +262,7 @@ STRINGS = {
         "status.delivered": "បានដឹកជញ្ជូន",
         "status.cancelled": "បានបោះបង់",
         "status.refunded": "បានបង្វិលប្រាក់",
+        "status.expired": "ផុតកំណត់",
 
         "error.not_found": "រកមិនឃើញទំព័រ",
         "error.not_found_text": "ហ្គេម ឬទំព័រនេះមិនមានទេ។",

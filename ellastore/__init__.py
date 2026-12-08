@@ -60,7 +60,36 @@ def create_app(test_config=None):
     app.register_blueprint(account_bp)
 
     _register_template_helpers(app)
+    _register_expiry_sweep(app)
     return app
+
+
+def _register_expiry_sweep(app):
+    """Close the payment window on stale orders without a scheduler process.
+
+    Runs at most once every 30 seconds, on the first request after that, which
+    is plenty for a shop this size. `flask expire-orders` does the same thing
+    from cron if a deployment prefers that.
+    """
+    from time import monotonic
+
+    from flask import request
+
+    @app.before_request
+    def _expire_pending_orders():
+        if request.endpoint == "static":
+            return
+        last = app.extensions.get("expiry_sweep_at", 0.0)
+        if monotonic() - last < 30:
+            return
+        app.extensions["expiry_sweep_at"] = monotonic()
+
+        from .services import orders
+
+        try:
+            orders.expire_stale()
+        except Exception:  # a sweep must never take the store down
+            app.logger.exception("Order expiry sweep failed")
 
 
 def _register_template_helpers(app):

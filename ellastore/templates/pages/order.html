@@ -39,6 +39,8 @@
   <p class="order-hint ok">{{ t('order.delivered') }}</p>
   {% elif order.status == 'cancelled' %}
   <p class="order-hint">{{ t('order.cancelled') }}</p>
+  {% elif order.status == 'expired' %}
+  <p class="order-hint">{{ t('order.expired') }}</p>
   {% elif order.status == 'refunded' %}
   <p class="order-hint">{{ t('order.refunded') }}</p>
   {% endif %}

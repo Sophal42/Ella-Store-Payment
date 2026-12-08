@@ -1,6 +1,7 @@
 """Order lifecycle: create, fetch, filter for the admin table, change status."""
 
 import secrets
+from datetime import datetime, timedelta, timezone
 
 from ..db import get_db, now_iso
 from . import ValidationError, coupons, players
@@ -15,9 +16,12 @@ RETIRED_PAY_METHODS = {
 }
 
 # Every status an order can be moved to from the admin panel.
-STATUSES = ("pending_payment", "paid", "processing", "delivered", "cancelled", "refunded")
+STATUSES = ("pending_payment", "paid", "processing", "delivered", "expired", "cancelled", "refunded")
 # Revenue in the reports counts only these.
 PAID_STATUSES = ("paid", "processing", "delivered")
+
+# How long a customer has to pay once the QR is on screen.
+EXPIRY_MINUTES = 10
 
 # Legal moves in the admin panel. cancelled and refunded are terminal: letting
 # one of them become "delivered" again would put the order back into revenue.
@@ -28,13 +32,46 @@ PAID_STATUSES = ("paid", "processing", "delivered")
 # tokens to fill it. A paid order that cannot be filled becomes "refunded", not
 # "cancelled", because the customer's money has already been taken.
 TRANSITIONS = {
-    "pending_payment": {"paid", "delivered", "cancelled"},
+    "pending_payment": {"paid", "delivered", "cancelled", "expired"},
     "paid": {"processing", "delivered", "refunded"},
     "processing": {"delivered", "refunded"},
     "delivered": {"refunded"},
+    "expired": set(),
     "cancelled": set(),
     "refunded": set(),
 }
+
+
+def expire_stale(now=None):
+    """Close the payment window on orders that ran out of time.
+
+    The clock starts when the QR was handed out, not when the order was
+    created: a customer who opens the receipt five minutes later still gets a
+    full ten minutes. Returns the number of orders expired.
+    """
+    moment = now or datetime.now(timezone.utc)
+    cutoff = (moment - timedelta(minutes=EXPIRY_MINUTES)).isoformat(timespec="seconds")
+
+    db = get_db()
+    rows = db.execute(
+        """SELECT o.id
+             FROM orders o
+             LEFT JOIN (
+                   SELECT order_id, MAX(created_at) AS issued_at
+                     FROM payments WHERE status = 'pending'
+                    GROUP BY order_id
+             ) p ON p.order_id = o.id
+            WHERE o.status = 'pending_payment'
+              AND COALESCE(p.issued_at, o.created_at) < ?""",
+        (cutoff,),
+    ).fetchall()
+
+    for row in rows:
+        db.execute("UPDATE orders SET status = 'expired' WHERE id = ?", (row["id"],))
+        record_event(row["id"], "expired", actor="system", note="Payment window closed")
+
+    db.commit()
+    return len(rows)
 
 
 def create(game, uid, server, product_index, pay, coupon=None, customer_id=None):

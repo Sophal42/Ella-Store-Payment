@@ -421,3 +421,5 @@ select:focus-visible,
 @media (prefers-reduced-motion: reduce) {
   .skip-link { transition: none; }
 }
+
+.status-expired { border-color: #e5e7eb; background: #f3f4f6; color: #4b5563; }

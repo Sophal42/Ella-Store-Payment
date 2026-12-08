@@ -90,6 +90,16 @@ def seed_demo(count, days):
     click.echo(f"Inserted {count} demo orders and 12 demo subscribers.")
 
 
+@click.command("expire-orders")
+def expire_orders():
+    """Close the payment window on pending orders that ran out of time."""
+    from .services.orders import expire_stale
+
+    count = expire_stale()
+    click.echo(f"Expired {count} order(s).")
+
+
 def init_app(app):
     app.cli.add_command(init_admin)
     app.cli.add_command(seed_demo)
+    app.cli.add_command(expire_orders)

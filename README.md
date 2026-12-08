@@ -162,14 +162,26 @@ the home grid, `/game/<id>`, and the API.
 pending_payment ──> paid ──> processing ──> delivered ──> refunded
         │              │            └──────────> refunded
         │              └──> refunded
-        └──> cancelled
+        ├──> cancelled
+        └──> expired
 ```
 
-`cancelled` and `refunded` are terminal. The admin panel refuses illegal moves
+`cancelled`, `expired` and `refunded` are terminal. The admin panel refuses illegal moves
 (`TRANSITIONS` in `services/orders.py`), so a cancelled order cannot be marked delivered later and
 quietly re-enter the revenue totals. A `pending_payment` order may jump straight to `delivered` for
 customers who pay offline and get marked by hand. `paid`, `processing` and `delivered` count as
 revenue.
+
+### The ten-minute payment window
+
+`EXPIRY_MINUTES` in `services/orders.py` bounds how long a QR stays payable. The clock starts when the
+payment intent is issued, not when the order was created, so a customer who opens the receipt later
+still gets the full window.
+
+The sweep runs on the first request after every 30 seconds, and `flask --app ellastore expire-orders`
+does the same thing from cron if a deployment prefers that. Expiring only moves the order to
+`expired` and appends an `order_events` row; no money moves, and the status is outside
+`PAID_STATUSES`, so revenue is unaffected.
 
 `paid` is a waiting room: the money is in, but the shop has not yet confirmed it has the tokens to
 fill the order. On the order page the shop either **accepts** (`processing`) or **rejects** it
