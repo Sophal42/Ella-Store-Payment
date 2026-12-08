@@ -11,7 +11,14 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+Khmer:wght@400;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
-<body>
+<body data-statuses='{{ {
+    'pending_payment': t('status.pending_payment'),
+    'paid': t('status.paid'),
+    'processing': t('status.processing'),
+    'delivered': t('status.delivered'),
+    'cancelled': t('status.cancelled'),
+    'refunded': t('status.refunded')
+  } | tojson }}'>
 
 <a class="skip-link" href="#main">{{ t('a11y.skip') }}</a>
 

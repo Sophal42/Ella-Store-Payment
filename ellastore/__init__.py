@@ -69,6 +69,16 @@ def _register_template_helpers(app):
     app.add_template_filter(_format_datetime, "datetime")
     app.add_template_filter(lambda value: (value or "").replace("_", " ").capitalize(), "humanize")
 
+    @app.template_filter("status_label")
+    def _status_label(value):
+        """Translated status name, e.g. pending_payment -> 'រង់ចាំការបង់ប្រាក់'."""
+        from flask import request
+
+        from . import i18n
+
+        lang = i18n.normalise(request.cookies.get("lang"))
+        return i18n.translator(lang)(f"status.{value}")
+
     @app.context_processor
     def inject_store():
         # Used by the header menu, the footer, and the receipt's demo button.

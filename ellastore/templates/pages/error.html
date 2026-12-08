@@ -6,6 +6,6 @@
 <section class="empty-page">
   <h1>{{ code }}</h1>
   <p>{{ message }}</p>
-  <a class="btn primary" href="{{ url_for('pages.home') }}">Back to home</a>
+  <a class="btn primary" href="{{ url_for('pages.home') }}">{{ t('error.back_home') }}</a>
 </section>
 {% endblock %}

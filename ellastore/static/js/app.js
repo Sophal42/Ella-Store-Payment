@@ -2,6 +2,17 @@ const $ = (selector, root = document) => root.querySelector(selector);
 const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
 const money = value => '$' + Number(value).toFixed(2);
 
+/** Status names come from the server so the wording follows the language. */
+const STATUSES = (() => {
+  try {
+    return JSON.parse(document.body.dataset.statuses || '{}');
+  } catch {
+    return {};
+  }
+})();
+
+const statusLabel = status => STATUSES[status] || status.replace(/_/g, ' ');
+
 function toast(message, ms = 2800) {
   const el = $('#toast');
   if (!el) return;
@@ -311,7 +322,7 @@ function initTopup(root) {
   }
 
   function setReceiptStatus(status) {
-    $('[data-receipt-status]', receipt).textContent = status.replace(/_/g, ' ');
+    $('[data-receipt-status]', receipt).textContent = statusLabel(status);
   }
 
   function stopTimers() {
@@ -359,7 +370,7 @@ function initTopup(root) {
       payPanel.hidden = true;
       setReceiptStatus(res.order.status);
       if (paidNote) paidNote.hidden = false;
-      toast(`Payment received. Your top-up is ${res.order.status.replace(/_/g, ' ')}.`, 4000);
+      toast(`Payment received. Your top-up is ${statusLabel(res.order.status)}.`, 4000);
     }, 5000);
   }
 
@@ -552,3 +563,4 @@ function initTopup(root) {
 }
 
 initTopup($('[data-topup]'));
+

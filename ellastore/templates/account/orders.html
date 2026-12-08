@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}My orders - ELLASTORE{% endblock %}
+{% block title %}{{ t('account.orders_title') }} - ELLASTORE{% endblock %}
 
 {% block content %}
 <section class="account-page">
   <div class="section-head">
-    <h1>My orders</h1>
+    <h1>{{ t('account.orders_title') }}</h1>
     <span class="muted">{{ customer.email }}</span>
   </div>
 
@@ -13,11 +13,11 @@
     <table class="orders-table">
       <thead>
         <tr>
-          <th>Order</th>
-          <th>Item</th>
-          <th class="right">Total</th>
-          <th>Status</th>
-          <th>Date</th>
+          <th>{{ t('account.order') }}</th>
+          <th>{{ t('account.item') }}</th>
+          <th class="right">{{ t('account.total') }}</th>
+          <th>{{ t('account.status') }}</th>
+          <th>{{ t('account.date') }}</th>
         </tr>
       </thead>
       <tbody>
@@ -26,7 +26,7 @@
           <td><a class="mono" href="{{ url_for('pages.order_receipt', order_id=o.id) }}">#{{ o.id }}</a></td>
           <td>{{ o.item }}</td>
           <td class="right mono">{{ o.total|money }}</td>
-          <td><span class="pill pill-{{ o.status }}">{{ o.status|humanize }}</span></td>
+          <td><span class="pill pill-{{ o.status }}">{{ o.status|status_label }}</span></td>
           <td class="muted nowrap">{{ o.created_at|datetime }}</td>
         </tr>
         {%- endfor %}
@@ -34,7 +34,7 @@
     </table>
   </div>
   {% else %}
-  <p class="empty">No orders yet. <a href="{{ url_for('pages.home') }}">Pick a game</a> to start.</p>
+  <p class="empty">{{ t('account.empty') }} <a href="{{ url_for('pages.home') }}">{{ t('account.pick') }}</a> {{ t('account.empty_hint') }}</p>
   {% endif %}
 </section>
 {% endblock %}

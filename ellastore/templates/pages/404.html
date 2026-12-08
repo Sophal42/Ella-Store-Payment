@@ -1,10 +1,10 @@
 {% extends "base.html" %}
-{% block title %}Not found - ELLASTORE{% endblock %}
+{% block title %}{{ t('error.not_found') }} - ELLASTORE{% endblock %}
 
 {% block content %}
 <section class="empty-page">
   <h1>404</h1>
-  <p>Page not found - that game or page does not exist.</p>
-  <a class="btn primary" href="{{ url_for('pages.home') }}">Back to home</a>
+  <p>{{ t('error.not_found_text') }}</p>
+  <a class="btn primary" href="{{ url_for('pages.home') }}">{{ t('error.back_home') }}</a>
 </section>
 {% endblock %}

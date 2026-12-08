@@ -65,7 +65,8 @@ def test_order_receipt_shows_that_it_was_paid(client):
 
     html = client.get(f"/order/{order['id']}").get_data(as_text=True)
     assert "Paid on" in html
-    assert "Pending payment" not in html
+    assert 'class="pill pill-paid"' in html
+    assert 'class="pill pill-pending_payment"' not in html
 
 
 def test_unknown_order_receipt_is_404(client):

@@ -1,27 +1,27 @@
 {% extends "base.html" %}
-{% block title %}Create an account - ELLASTORE{% endblock %}
+{% block title %}{{ t('account.register_title') }} - ELLASTORE{% endblock %}
 
 {% block content %}
 <section class="auth">
-  <h1>Create an account</h1>
-  <p class="muted">Your orders will be listed here. You do not need an account to buy.</p>
+  <h1>{{ t('account.register_title') }}</h1>
+  <p class="muted">{{ t('account.register_lede') }}</p>
 
   <form method="post" class="auth-form">
     <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
 
-    <label for="name">Name <span class="muted">(optional)</span></label>
+    <label for="name">{{ t('account.name') }} <span class="muted">{{ t('account.optional') }}</span></label>
     <input id="name" name="name" type="text" autocomplete="name" maxlength="80" value="{{ name or '' }}">
 
-    <label for="email">Email</label>
+    <label for="email">{{ t('account.email') }}</label>
     <input id="email" name="email" type="email" autocomplete="email" required value="{{ email or '' }}">
 
-    <label for="password">Password</label>
+    <label for="password">{{ t('account.password') }}</label>
     <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
-    <p class="fineprint">At least 8 characters.</p>
+    <p class="fineprint">{{ t('account.password_hint') }}</p>
 
-    <button class="btn primary" type="submit">Create account</button>
+    <button class="btn primary" type="submit">{{ t('account.register_btn') }}</button>
   </form>
 
-  <p class="auth-alt">Already have one? <a href="{{ url_for('account.login_form') }}">Log in</a></p>
+  <p class="auth-alt">{{ t('account.have_account') }} <a href="{{ url_for('account.login_form') }}">{{ t('account.login_btn') }}</a></p>
 </section>
 {% endblock %}

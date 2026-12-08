@@ -1,39 +1,39 @@
 {% extends "base.html" %}
-{% block title %}{{ game.name }} Top-up - ELLASTORE{% endblock %}
+{% block title %}{{ game.name }} - {{ t('home.topup') }} - ELLASTORE{% endblock %}
 
 {% block content %}
 <div class="topup" data-topup data-game-id="{{ game.id }}" data-server-type="{{ game.server or '' }}">
 
-  <a class="back" href="{{ url_for('pages.home') }}">&larr; All games</a>
+  <a class="back" href="{{ url_for('pages.home') }}">&larr; {{ t('topup.back') }}</a>
 
   <section class="game-hero" style="background: {{ game.grad }}">
     <h1>{{ game.name }}</h1>
-    <p>{{ game.unit }} &middot; {{ game.products|length }} options</p>
+    <p>{{ t('topup.options', unit=game.unit, count=game.products|length) }}</p>
   </section>
 
   <div class="topup-grid">
     <section class="card">
-      <h2 class="step"><span>1</span> Your account</h2>
+      <h2 class="step"><span>1</span> {{ t('topup.step1') }}</h2>
 
-      <label for="uid">Game ID</label>
+      <label for="uid">{{ t('topup.game_id') }}</label>
       <input id="uid" name="uid" inputmode="numeric" autocomplete="off" placeholder="e.g. 123456789">
 
       {%- if game.server == 'text' %}
-      <label for="sid">Server / Zone ID</label>
+      <label for="sid">{{ t('topup.zone') }}</label>
       <input id="sid" name="sid" inputmode="numeric" autocomplete="off" placeholder="e.g. 1234">
       {%- elif game.server == 'select' %}
-      <label for="srv">Server</label>
+      <label for="srv">{{ t('topup.server') }}</label>
       <select id="srv" name="srv">
         {%- for s in game.servers %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
       </select>
       {%- endif %}
 
-      <button type="button" class="btn ghost" data-check>Check player</button>
-      <p class="player-status" data-player-status aria-live="polite">Not checked yet.</p>
+      <button type="button" class="btn ghost" data-check>{{ t('topup.check') }}</button>
+      <p class="player-status" data-player-status aria-live="polite">{{ t('topup.not_checked') }}</p>
     </section>
 
     <section class="card">
-      <h2 class="step"><span>2</span> Choose a product</h2>
+      <h2 class="step"><span>2</span> {{ t('topup.step2') }}</h2>
       <div class="product-grid">
         {%- for p in game.products %}
         <label class="product">
@@ -47,63 +47,63 @@
     </section>
 
     <aside class="card summary">
-      <h2 class="step"><span>3</span> Payment</h2>
+      <h2 class="step"><span>3</span> {{ t('topup.step3') }}</h2>
 
       <label class="pay">
         <input type="radio" name="pay" value="khqr" checked>
-        <span><strong>ABA KHQR</strong><small>Scan with any Bakong app</small></span>
+        <span><strong>ABA KHQR</strong><small>{{ t('topup.scan') }}</small></span>
       </label>
 
-      <label for="coupon">Coupon</label>
+      <label for="coupon">{{ t('topup.coupon') }}</label>
       <div class="coupon-row">
         <input id="coupon" autocomplete="off" placeholder="ELLA10">
-        <button type="button" class="btn ghost" data-apply>Apply</button>
+        <button type="button" class="btn ghost" data-apply>{{ t('topup.apply') }}</button>
       </div>
       <p class="coupon-msg" data-coupon-msg aria-live="polite"></p>
 
       <dl class="totals">
-        <div><dt>Subtotal</dt><dd data-subtotal>$0.00</dd></div>
-        <div><dt>Discount</dt><dd data-discount>-$0.00</dd></div>
-        <div class="grand"><dt>Total</dt><dd data-total>$0.00</dd></div>
+        <div><dt>{{ t('topup.subtotal') }}</dt><dd data-subtotal>$0.00</dd></div>
+        <div><dt>{{ t('topup.discount') }}</dt><dd data-discount>-$0.00</dd></div>
+        <div class="grand"><dt>{{ t('topup.total') }}</dt><dd data-total>$0.00</dd></div>
       </dl>
 
-      <button type="button" class="btn primary" data-pay>Pay now</button>
-      <p class="fineprint">By paying you agree to the store terms. The payment gateway is not connected yet.</p>
+      <button type="button" class="btn primary" data-pay>{{ t('topup.pay') }}</button>
+      <p class="fineprint">{{ t('topup.terms') }}</p>
     </aside>
   </div>
 
   <section class="card receipt" data-receipt hidden>
     <p class="receipt-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
     <p class="receipt-icon" aria-hidden="true">&#10003;</p>
-    <h1 class="receipt-title" tabindex="-1">Order created</h1>
-    <p class="receipt-sub">Keep this order number in case you need support.</p>
+    <h1 class="receipt-title" tabindex="-1">{{ t('receipt.created') }}</h1>
+    <p class="receipt-sub">{{ t('receipt.keep') }}</p>
 
     <dl>
-      <div><dt>Order</dt><dd class="mono"><a data-receipt-id href="#" title="Open the full receipt"></a></dd></div>
-      <div><dt>Product</dt><dd data-receipt-item></dd></div>
-      <div><dt>Total</dt><dd data-receipt-total></dd></div>
-      <div><dt>Status</dt><dd data-receipt-status></dd></div>
+      <div><dt>{{ t('receipt.order') }}</dt><dd class="mono"><a data-receipt-id href="#" title="{{ t('receipt.open') }}"></a></dd></div>
+      <div><dt>{{ t('receipt.product') }}</dt><dd data-receipt-item></dd></div>
+      <div><dt>{{ t('receipt.total') }}</dt><dd data-receipt-total></dd></div>
+      <div><dt>{{ t('receipt.status') }}</dt><dd data-receipt-status></dd></div>
     </dl>
 
     <section class="pay-panel" data-pay-panel hidden>
-      <p class="pay-lead">Scan this code with any Bakong-supported app.</p>
-      <img class="pay-qr" data-qr alt="Payment QR code" width="220" height="220">
+      <p class="pay-lead">{{ t('pay.lead') }}</p>
+      <img class="pay-qr" data-qr alt="{{ t('pay.lead') }}" width="220" height="220">
       <p class="pay-qr-text mono" data-qr-text></p>
-      <p class="pay-amount">Amount due <strong data-pay-amount></strong></p>
+      <p class="pay-amount">{{ t('pay.amount') }} <strong data-pay-amount></strong></p>
       <p class="pay-timer" data-timer aria-live="polite"></p>
       {% if payment_demo %}
-      <button type="button" class="btn ghost" data-simulate>I have paid (demo)</button>
-      <p class="fineprint">Demo mode: the button fakes the bank's confirmation.</p>
+      <button type="button" class="btn ghost" data-simulate>{{ t('pay.demo') }}</button>
+      <p class="fineprint">{{ t('pay.demo_note') }}</p>
       {% else %}
-      <p class="fineprint">Waiting for the bank to confirm your payment.</p>
+      <p class="fineprint">{{ t('pay.waiting') }}</p>
       {% endif %}
     </section>
 
-    <p class="pay-done" data-paid hidden>Payment received. We are delivering your top-up.</p>
+    <p class="pay-done" data-paid hidden>{{ t('pay.done') }}</p>
 
     <div class="receipt-actions">
-      <button type="button" class="btn ghost" data-new-order>Top up again</button>
-      <a class="btn primary" href="{{ url_for('pages.home') }}">Back to games</a>
+      <button type="button" class="btn ghost" data-new-order>{{ t('receipt.again') }}</button>
+      <a class="btn primary" href="{{ url_for('pages.home') }}">{{ t('receipt.back') }}</a>
     </div>
   </section>
 </div>

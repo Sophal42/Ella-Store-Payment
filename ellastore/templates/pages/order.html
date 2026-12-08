@@ -1,71 +1,72 @@
 {% extends "base.html" %}
 
-{% block title %}Order #{{ order.id }} - ELLASTORE{% endblock %}
+{% block title %}{{ t('order.title') }} #{{ order.id }} - ELLASTORE{% endblock %}
 
 {% block content %}
 <section class="card receipt order-page" data-order-live
          data-order-id="{{ order.id }}" data-order-status="{{ order.status }}">
   <p class="receipt-brand">{{ store.name }} &middot; {{ store.tagline }}</p>
 
-  <h1 class="receipt-title" tabindex="-1">Order <span class="mono">#{{ order.id }}</span></h1>
-  <p class="receipt-sub">{{ order.created_at|datetime }} UTC</p>
+  <h1 class="receipt-title" tabindex="-1">{{ t('order.title') }} <span class="mono">#{{ order.id }}</span></h1>
+  <p class="receipt-sub">{{ t('order.created', date=order.created_at|datetime) }}</p>
 
   <dl>
-    <div><dt>Game</dt><dd>{{ order.game_id|game_name }}</dd></div>
-    <div><dt>Product</dt><dd>{{ order.item }}</dd></div>
+    <div><dt>{{ t('order.game') }}</dt><dd>{{ order.game_id|game_name }}</dd></div>
+    <div><dt>{{ t('order.product') }}</dt><dd>{{ order.item }}</dd></div>
     <div>
-      <dt>Player ID</dt>
+      <dt>{{ t('order.player') }}</dt>
       <dd class="mono">{{ order.player_id }}{% if order.server %} &middot; {{ order.server }}{% endif %}</dd>
     </div>
-    <div><dt>Subtotal</dt><dd>{{ order.subtotal|money }}</dd></div>
+    <div><dt>{{ t('order.subtotal') }}</dt><dd>{{ order.subtotal|money }}</dd></div>
     {% if order.coupon %}
-    <div><dt>Coupon</dt><dd>{{ order.coupon }} &middot; -{{ (order.discount * 100)|round|int }}%</dd></div>
+    <div><dt>{{ t('order.coupon') }}</dt><dd>{{ order.coupon }} &middot; -{{ (order.discount * 100)|round|int }}%</dd></div>
     {% endif %}
-    <div class="grand"><dt>Total</dt><dd>{{ order.total|money }}</dd></div>
-    <div><dt>Status</dt><dd><span class="pill pill-{{ order.status }}">{{ order.status|humanize }}</span></dd></div>
+    <div class="grand"><dt>{{ t('order.total') }}</dt><dd>{{ order.total|money }}</dd></div>
+    <div><dt>{{ t('order.status') }}</dt><dd><span class="pill pill-{{ order.status }}">{{ order.status|status_label }}</span></dd></div>
   </dl>
 
   {% if order.status == 'pending_payment' %}
   <p class="order-hint">
-    Waiting for payment. <a href="{{ url_for('pages.topup', game_id=order.game_id) }}">Open the {{ order.game_id|game_name }} top-up</a>
-    to pay. This page refreshes itself when the payment arrives.
+    {{ t('order.waiting') }}
+    <a href="{{ url_for('pages.topup', game_id=order.game_id) }}">{{ t('order.open_topup') }}</a>.
+    {{ t('order.waiting_hint') }}
   </p>
   {% elif order.status == 'paid' %}
-  <p class="order-hint ok">Payment received. The store is checking availability before we deliver.</p>
+  <p class="order-hint ok">{{ t('order.paid') }}</p>
   {% elif order.status == 'processing' %}
-  <p class="order-hint ok">Accepted - we are preparing your top-up for delivery.</p>
+  <p class="order-hint ok">{{ t('order.processing') }}</p>
   {% elif order.status == 'delivered' %}
-  <p class="order-hint ok">Delivered to your player ID.</p>
+  <p class="order-hint ok">{{ t('order.delivered') }}</p>
   {% elif order.status == 'cancelled' %}
-  <p class="order-hint">This order was cancelled, so nothing was charged.</p>
+  <p class="order-hint">{{ t('order.cancelled') }}</p>
   {% elif order.status == 'refunded' %}
-  <p class="order-hint">This order was refunded. The money may take a few days to show on your statement.</p>
+  <p class="order-hint">{{ t('order.refunded') }}</p>
   {% endif %}
 
   {% if payment and payment.status == 'paid' and payment.paid_at %}
-  <p class="order-hint">Paid on {{ payment.paid_at|datetime }} UTC.</p>
+  <p class="order-hint">{{ t('order.paid_on', date=payment.paid_at|datetime) }}</p>
   {% endif %}
 
   <div class="receipt-actions">
-    <a class="btn primary" href="{{ url_for('pages.home') }}">Back to games</a>
+    <a class="btn primary" href="{{ url_for('pages.home') }}">{{ t('receipt.back') }}</a>
   </div>
 </section>
 
 {% if order.status == 'pending_payment' %}
 <section class="card pay-now" data-order-pay data-order-id="{{ order.id }}">
-  <h2 class="pay-now-title">Pay for this order</h2>
-  <p class="muted">This page refreshes itself once the payment is confirmed.</p>
+  <h2 class="pay-now-title">{{ t('order.pay_heading') }}</h2>
+  <p class="muted">{{ t('order.pay_hint') }}</p>
 
-  <button type="button" class="btn primary pay-now-start" data-order-pay-start>Show payment QR</button>
+  <button type="button" class="btn primary pay-now-start" data-order-pay-start>{{ t('order.show_qr') }}</button>
 
   <div class="pay-panel" data-order-pay-panel hidden>
-    <p class="pay-lead">Scan with any Bakong-supported app.</p>
-    <img class="pay-qr" data-qr alt="Payment QR code" width="220" height="220">
+    <p class="pay-lead">{{ t('pay.lead') }}</p>
+    <img class="pay-qr" data-qr alt="{{ t('pay.lead') }}" width="220" height="220">
     <p class="pay-qr-text mono" data-qr-text></p>
-    <p class="pay-amount">Amount due <strong data-pay-amount></strong></p>
+    <p class="pay-amount">{{ t('pay.amount') }} <strong data-pay-amount></strong></p>
     {% if payment_demo %}
-    <button type="button" class="btn ghost" data-simulate>I have paid (demo)</button>
-    <p class="fineprint">Demo mode: the button fakes the bank's confirmation.</p>
+    <button type="button" class="btn ghost" data-simulate>{{ t('pay.demo') }}</button>
+    <p class="fineprint">{{ t('pay.demo_note') }}</p>
     {% endif %}
   </div>
 </section>
