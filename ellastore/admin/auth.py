@@ -16,6 +16,15 @@ from werkzeug.security import check_password_hash
 from . import bp
 
 
+def _text_equals(sent, expected):
+    """Constant-time text compare that also survives non-ASCII input.
+
+    hmac.compare_digest raises TypeError for str objects with characters
+    outside ASCII, and both the username and the CSRF field are free text.
+    """
+    return hmac.compare_digest(sent.encode("utf-8"), expected.encode("utf-8"))
+
+
 def login_required(view):
     """Send anonymous visitors to the login page, remembering where they were."""
     @wraps(view)
@@ -44,7 +53,7 @@ def check_csrf():
     if request.method != "POST":
         return None
     sent = request.form.get("csrf_token", "")
-    if not hmac.compare_digest(sent, session.get("csrf", "")):
+    if not _text_equals(sent, session.get("csrf", "")):
         abort(400, "Invalid CSRF token")
     return None
 
@@ -65,7 +74,7 @@ def login():
     if request.method == "POST":
         username = request.form.get("username", "")
         password = request.form.get("password", "")
-        user_ok = hmac.compare_digest(username, current_app.config.get("ADMIN_USERNAME", "admin"))
+        user_ok = _text_equals(username, current_app.config.get("ADMIN_USERNAME", "admin"))
         pass_ok = check_password_hash(current_app.config["ADMIN_PASSWORD_HASH"], password)
 
         if user_ok and pass_ok:

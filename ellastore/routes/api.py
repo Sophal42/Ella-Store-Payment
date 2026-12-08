@@ -22,11 +22,17 @@ def error(message, status=400):
 
 def payload():
     """The JSON body, treated as an empty object if it is missing or invalid."""
-    return request.get_json(silent=True) or {}
+    data = request.get_json(silent=True)
+    # A JSON array is valid JSON but has no .get; treat it like a missing body
+    # so the view answers 400 instead of raising AttributeError.
+    return data if isinstance(data, dict) else {}
 
 
 def game_from(data):
-    game = get_game(data.get("game_id"))
+    game_id = data.get("game_id")
+    # A list or object is unhashable and the id goes straight into a dict
+    # lookup, so anything that is not a string cannot name a game.
+    game = get_game(game_id) if isinstance(game_id, str) else None
     if game is None:
         raise ValidationError("Game not found")
     return game

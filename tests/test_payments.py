@@ -5,7 +5,7 @@ import hmac
 import json
 
 from ellastore import create_app
-from ellastore.services import orders, reports
+from ellastore.services import orders, payments, reports
 
 
 def place_order(client):
@@ -144,3 +144,51 @@ def test_demo_confirm_is_gone_when_disabled(tmp_path):
     order = place_order(client)
     payment = start(client, order)
     assert client.post(f"/api/payments/{payment['id']}/demo-confirm").status_code == 404
+
+
+def test_a_late_callback_does_not_move_a_delivered_order_back(client, app):
+    """The shop marked it delivered by hand; the callback is late good news."""
+    order = place_order(client)
+    payment = start(client, order)
+    with app.app_context():
+        orders.update_status(order["id"], "delivered", actor="admin", note="paid offline")
+
+    body, signature = signed(app, {"payment_id": payment["id"], "status": "paid", "amount": 4.99})
+    assert post_event(client, body, signature).status_code == 200
+
+    with app.app_context():
+        assert orders.get(order["id"])["status"] == "delivered"
+        assert payments.get(payment["id"])["status"] == "paid"
+
+
+def test_a_late_failure_does_not_undo_a_settlement(client, app):
+    order = place_order(client)
+    payment = start(client, order)
+    client.post(f"/api/payments/{payment['id']}/demo-confirm")
+
+    body, signature = signed(app, {"payment_id": payment["id"], "status": "failed"})
+    assert post_event(client, body, signature).status_code == 200
+
+    with app.app_context():
+        assert payments.get(payment["id"])["status"] == "paid"
+        assert orders.get(order["id"])["status"] == "paid"
+
+
+def test_a_non_ascii_signature_is_a_400_not_a_500(client):
+    order = place_order(client)
+    payment = start(client, order)
+    body = json.dumps({"payment_id": payment["id"], "status": "paid", "amount": 4.99}).encode()
+
+    response = post_event(client, body, "é")
+    assert response.status_code == 400
+    assert response.get_json()["ok"] is False
+
+
+def test_a_json_array_event_is_malformed(client, app):
+    order = place_order(client)
+    payment = start(client, order)
+    body, signature = signed(app, [{"payment_id": payment["id"]}])
+
+    response = post_event(client, body, signature)
+    assert response.status_code == 400
+    assert "Malformed event" in response.get_json()["error"]
