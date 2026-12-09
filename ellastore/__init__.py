@@ -64,6 +64,13 @@ def create_app(test_config=None):
                 "before signing in."
             )
 
+    # Behind nginx every request arrives from 127.0.0.1, which would turn the
+    # rate limiter into one shared bucket. Trust the proxy only when told to.
+    if os.environ.get("TRUST_PROXY") == "1":
+        from werkzeug.middleware.proxy_fix import ProxyFix
+
+        app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1)
+
     os.makedirs(app.instance_path, exist_ok=True)
     # The API returns game objects keyed by hand; keep the field order stable.
     app.json.sort_keys = False

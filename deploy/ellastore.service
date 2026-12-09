@@ -1,0 +1,29 @@
+[Unit]
+Description=Ella Store (Flask, gunicorn)
+After=network.target
+
+[Service]
+Type=simple
+User=ellastore
+Group=www-data
+WorkingDirectory=/srv/ellastore
+EnvironmentFile=/etc/ellastore.env
+# One worker, several threads: SQLite allows a single writer, and the catalog
+# cache plus the rate limiter live in the process. Scaling out means moving
+# both to shared storage first.
+ExecStart=/srv/ellastore/.venv/bin/gunicorn \
+    --workers 1 --threads 4 --worker-class gthread \
+    --bind 127.0.0.1:8000 \
+    --access-logfile - --error-logfile - \
+    wsgi:app
+Restart=always
+RestartSec=3
+
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+ReadWritePaths=/srv/ellastore/instance
+
+[Install]
+WantedBy=multi-user.target

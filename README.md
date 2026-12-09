@@ -84,6 +84,22 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
   answers an older client with a clear message instead of a generic error.
 
+## Deployment
+
+`docs/DEPLOY.md` is the runbook: Ubuntu VPS, gunicorn behind nginx, Let's Encrypt,
+daily SQLite backup and a verification checklist. The pieces it uses:
+
+| File | Purpose |
+|---|---|
+| `wsgi.py` | gunicorn entry point (`gunicorn wsgi:app`) |
+| `requirements-prod.txt` | runtime deps plus gunicorn |
+| `deploy/ellastore.service` | systemd unit (one worker, four threads) |
+| `deploy/nginx.conf` | TLS, static files, proxy headers |
+
+`TRUST_PROXY=1` makes the app read `X-Forwarded-For`, so rate limits key on the
+real client instead of nginx's loopback address. Leave it unset when the app is
+exposed directly.
+
 ## Staff accounts and roles
 
 Accounts live in the `admin_users` table. The config-file admin is imported as an **administrator** the
