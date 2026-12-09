@@ -7,7 +7,8 @@ from datetime import datetime
 
 from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
-from ..catalog import all_games, get_game
+from ..catalog import admin_game, admin_games, admin_products, all_games, get_game
+from ..catalog import load_from_db as reload_catalog
 from ..services import (ValidationError, admin_users, coupons, orders, reports,
                         subscribers, suppliers)
 from . import bp
@@ -221,7 +222,51 @@ def subscriber_csv():
 @bp.route("/games")
 @login_required
 def game_list():
-    return render_template("admin/games.html", rows=reports.by_game())
+    """Every game with its revenue; the Manage link is administrator-only."""
+    revenue = {row["game"].id: row for row in reports.by_game()}
+    return render_template("admin/games.html", games=admin_games(), revenue=revenue)
+
+
+@bp.route("/games/<game_id>")
+@role_required("administrator")
+def game_products(game_id):
+    game = admin_game(game_id)
+    if game is None:
+        abort(404)
+    return render_template("admin/game_products.html", game=game,
+                           products=admin_products(game_id))
+
+
+@bp.post("/games/<game_id>/active")
+@role_required("administrator")
+def game_active(game_id):
+    set_active = request.form.get("active") == "1"
+    from ..catalog import set_game_active
+
+    set_game_active(game_id, set_active)
+    reload_catalog()
+    flash("Game enabled." if set_active else "Game disabled.", "success")
+    return redirect(url_for("admin.game_list"))
+
+
+@bp.post("/games/<game_id>/products/<int:product_id>")
+@role_required("administrator")
+def product_update(game_id, product_id):
+    from ..catalog import update_product
+
+    try:
+        price = float(request.form.get("price", ""))
+        if price <= 0:
+            raise ValueError
+    except (TypeError, ValueError):
+        flash("Enter a price above zero.", "error")
+        return redirect(url_for("admin.game_products", game_id=game_id))
+
+    update_product(product_id, round(price, 2), request.form.get("active") == "1")
+    reload_catalog()
+    flash("Product updated.", "success")
+    return redirect(url_for("admin.game_products", game_id=game_id))
+
 
 # ------------------------------------------------------------------ staff
 @bp.route("/staff")

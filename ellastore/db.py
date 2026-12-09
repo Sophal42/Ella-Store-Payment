@@ -89,6 +89,38 @@ CREATE TABLE IF NOT EXISTS supplier_requests (
 
 CREATE INDEX IF NOT EXISTS supplier_requests_order ON supplier_requests (order_id, id);
 
+-- The catalog moved out of catalog.py. `logo` and `servers` are JSON arrays;
+-- inactive rows simply disappear from the storefront.
+CREATE TABLE IF NOT EXISTS games (
+    id         TEXT PRIMARY KEY,
+    name       TEXT NOT NULL,
+    logo       TEXT NOT NULL,
+    grad       TEXT NOT NULL,
+    color      TEXT NOT NULL,
+    unit       TEXT NOT NULL,
+    server     TEXT,
+    servers    TEXT NOT NULL DEFAULT '[]',
+    flag       INTEGER NOT NULL DEFAULT 0,
+    cover      TEXT,
+    icon       TEXT,
+    banner     TEXT,
+    active     INTEGER NOT NULL DEFAULT 1,
+    sort_order INTEGER NOT NULL DEFAULT 0
+);
+
+CREATE TABLE IF NOT EXISTS products (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    game_id    TEXT NOT NULL,
+    title      TEXT NOT NULL,
+    price      REAL NOT NULL,
+    kind       TEXT NOT NULL DEFAULT 'diamond',
+    image      TEXT,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    active     INTEGER NOT NULL DEFAULT 1
+);
+
+CREATE INDEX IF NOT EXISTS products_game ON products (game_id, sort_order);
+
 -- Discount codes. `expires_at` is an ISO date, `max_uses` NULL means unlimited,
 -- and `used_count` is only ever incremented.
 CREATE TABLE IF NOT EXISTS coupons (

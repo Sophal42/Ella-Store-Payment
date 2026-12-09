@@ -1,7 +1,9 @@
 """The games we sell.
 
-Prices live in code, not in the database: the catalog changes with a deploy,
-never with a customer action, so the server is always the authority on price.
+The catalog is stored in the database and seeded from SEED_GAMES on first run.
+An administrator edits prices through /admin/games; the server remains the
+authority on price because orders are priced from this catalog, never from
+the request body.
 
 Put the official image URLs in `cover`, `icon`, `banner` (and `image` on a
 product). When a URL is missing the templates draw a gradient fallback, which
@@ -10,6 +12,7 @@ is why an empty string is a valid value.
 Product kinds: diamond, pass, coin, crystal.
 """
 
+import json
 from dataclasses import asdict, dataclass
 
 
@@ -69,7 +72,7 @@ def _mlbb(id, name):
     return Game(id, name, MLBB_LOGO, MLBB_GRAD, "#3b82f6", "Diamonds", MLBB_PRODUCTS, server="text")
 
 
-GAMES = (
+SEED_GAMES = (
     _mlbb("mlbb", "Mobile Legends"),
     Game("freefire", "Free Fire", ("FREE FIRE",), "linear-gradient(135deg,#2b1748,#5c3ea8 60%,#1a1a2e)", "#f59e0b", "Diamonds",
          _products(("100 Diamonds", 0.95), ("310 Diamonds", 2.85), ("520 Diamonds", 4.75), ("1060 Diamonds", 9.50),
@@ -101,6 +104,10 @@ GAMES = (
          server="text"),
 )
 
+# The live catalog. `load_from_db()` replaces it with whatever the database
+# holds; until then (and outside an app context) the seed above is used.
+GAMES = SEED_GAMES
+
 _BY_ID = {game.id: game for game in GAMES}
 
 
@@ -116,3 +123,131 @@ def search_games(query):
     """Case-insensitive name search; an empty query returns the whole catalog."""
     q = (query or "").strip().lower()
     return [game for game in GAMES if q in game.name.lower()]
+
+
+def seed():
+    """Fill an empty catalog from SEED_GAMES. Safe to call on every startup."""
+    from .db import get_db
+
+    db = get_db()
+    if db.execute("SELECT COUNT(*) FROM games").fetchone()[0]:
+        return
+
+    for order, game in enumerate(SEED_GAMES):
+        db.execute(
+            """INSERT INTO games (id, name, logo, grad, color, unit, server, servers, flag,
+                                  cover, icon, banner, active, sort_order)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?)""",
+            (game.id, game.name, json.dumps(list(game.logo)), game.grad, game.color,
+             game.unit, game.server, json.dumps(list(game.servers)),
+             1 if game.flag else 0, game.cover, game.icon, game.banner, order),
+        )
+        for position, product in enumerate(game.products):
+            db.execute(
+                """INSERT INTO products (game_id, title, price, kind, image, sort_order, active)
+                   VALUES (?, ?, ?, ?, ?, ?, 1)""",
+                (game.id, product.title, product.price, product.kind, product.image, position),
+            )
+    db.commit()
+
+
+def load_from_db():
+    """Rebuild the module catalog from the database.
+
+    The admin panel calls this after an edit. With more than one worker each
+    process has its own copy, so an edit reaches the others on restart - fine
+    for the single-server deployment in the proposal, worth revisiting if the
+    store ever runs behind a load balancer.
+    """
+    global GAMES, _BY_ID
+
+    from .db import get_db
+
+    db = get_db()
+    game_rows = db.execute(
+        "SELECT * FROM games WHERE active = 1 ORDER BY sort_order, id"
+    ).fetchall()
+
+    if not game_rows:
+        GAMES = SEED_GAMES
+        _BY_ID = {game.id: game for game in GAMES}
+        return
+
+    by_game = {}
+    for row in db.execute(
+        "SELECT * FROM products WHERE active = 1 ORDER BY sort_order, id"
+    ).fetchall():
+        by_game.setdefault(row["game_id"], []).append(
+            Product(row["title"], row["price"], row["kind"], row["image"] or "")
+        )
+
+    loaded = tuple(
+        Game(
+            id=row["id"],
+            name=row["name"],
+            logo=tuple(json.loads(row["logo"])),
+            grad=row["grad"],
+            color=row["color"],
+            unit=row["unit"],
+            products=tuple(by_game.get(row["id"], [])),
+            server=row["server"],
+            servers=tuple(json.loads(row["servers"])),
+            flag=bool(row["flag"]),
+            cover=row["cover"] or "",
+            icon=row["icon"] or "",
+            banner=row["banner"] or "",
+        )
+        for row in game_rows
+    )
+
+    GAMES = loaded
+    _BY_ID = {game.id: game for game in GAMES}
+
+
+def admin_games():
+    """Every game, active or not, with product counts - the admin list."""
+    from .db import get_db
+
+    rows = get_db().execute(
+        """SELECT g.*, COUNT(p.id) AS product_count,
+                  MIN(CASE WHEN p.active = 1 THEN p.price END) AS min_price,
+                  MAX(CASE WHEN p.active = 1 THEN p.price END) AS max_price
+             FROM games g
+             LEFT JOIN products p ON p.game_id = g.id
+            GROUP BY g.id
+            ORDER BY g.active DESC, g.sort_order, g.id"""
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def admin_products(game_id):
+    from .db import get_db
+
+    rows = get_db().execute(
+        "SELECT * FROM products WHERE game_id = ? ORDER BY sort_order, id", (game_id,)
+    ).fetchall()
+    return [dict(row) for row in rows]
+
+
+def admin_game(game_id):
+    from .db import get_db
+
+    row = get_db().execute("SELECT * FROM games WHERE id = ?", (game_id,)).fetchone()
+    return dict(row) if row else None
+
+
+def update_product(product_id, price, active):
+    from .db import get_db
+
+    db = get_db()
+    db.execute("UPDATE products SET price = ?, active = ? WHERE id = ?",
+               (price, 1 if active else 0, product_id))
+    db.commit()
+
+
+def set_game_active(game_id, active):
+    from .db import get_db
+
+    db = get_db()
+    db.execute("UPDATE games SET active = ? WHERE id = ?", (1 if active else 0, game_id))
+    db.commit()

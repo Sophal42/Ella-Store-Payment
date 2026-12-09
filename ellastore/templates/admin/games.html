@@ -1,28 +1,45 @@
 {% extends "admin/base.html" %}
 {% block title %}Games{% endblock %}
 {% block heading %}Games{% endblock %}
-{% block subheading %}<p class="sub">Catalog is defined in <code>ellastore/catalog.py</code></p>{% endblock %}
+{% block subheading %}<p class="sub">The catalog lives in the database now. Prices are edited on a game's own page.</p>{% endblock %}
 
 {% block content %}
 <section class="card">
   <div class="table-wrap">
     <table class="table">
       <thead>
-        <tr><th>Game</th><th>Products</th><th>Price range</th><th class="right">Orders</th><th class="right">Revenue</th></tr>
+        <tr>
+          <th>Game</th><th>Status</th><th class="right">Products</th><th>Price range</th>
+          <th class="right">Orders</th><th class="right">Revenue</th><th class="right">Manage</th>
+        </tr>
       </thead>
       <tbody>
-        {%- for r in rows|sort(attribute='game.name') %}
-        {%- set prices = r.game.products|map(attribute='price')|list %}
+        {%- for g in games %}
+        {%- set r = revenue.get(g.id) %}
         <tr>
           <td>
-            <a href="{{ url_for('pages.topup', game_id=r.game.id) }}"><strong>{{ r.game.name }}</strong></a>
-            <small class="mono">{{ r.game.id }}</small>
+            <a href="{{ url_for('pages.topup', game_id=g.id) }}"><strong>{{ g.name }}</strong></a>
+            <small class="mono">{{ g.id }}</small>
           </td>
-          <td>{{ prices|length }} <span class="muted">&middot; {{ r.game.unit }}</span></td>
-          <td class="mono nowrap">{{ prices|min|money }} – {{ prices|max|money }}</td>
-          <td class="right"><a href="{{ url_for('admin.order_list', game=r.game.id) }}">{{ r.orders }}</a></td>
-          <td class="right mono">{{ r.revenue|money }}</td>
+          <td>
+            {%- if g.active %}<span class="status status-delivered"><i></i>Active</span>
+            {%- else %}<span class="status status-cancelled"><i></i>Disabled</span>{% endif %}
+          </td>
+          <td class="right">{{ g.product_count }}</td>
+          <td class="mono nowrap">
+            {%- if g.min_price is not none %}{{ g.min_price|money }} – {{ g.max_price|money }}
+            {%- else %}&ndash;{% endif %}
+          </td>
+          <td class="right">{% if r %}<a href="{{ url_for('admin.order_list', game=g.id) }}">{{ r.orders }}</a>{% else %}0{% endif %}</td>
+          <td class="right mono">{% if r %}{{ r.revenue|money }}{% else %}$0.00{% endif %}</td>
+          <td class="right">
+            {%- if session.admin_role == 'administrator' %}
+            <a class="btn sm" href="{{ url_for('admin.game_products', game_id=g.id) }}">Manage</a>
+            {%- else %}<span class="muted">&ndash;</span>{% endif %}
+          </td>
         </tr>
+        {%- else %}
+        <tr><td colspan="7"><p class="empty">No games in the catalog.</p></td></tr>
         {%- endfor %}
       </tbody>
     </table>

@@ -83,6 +83,10 @@ def create_app(test_config=None):
             app.config.get("ADMIN_PASSWORD_HASH"),
         )
         coupons.seed()
+        from . import catalog
+
+        catalog.seed()
+        catalog.load_from_db()
 
     from .account import bp as account_bp
     from .admin import bp as admin_bp

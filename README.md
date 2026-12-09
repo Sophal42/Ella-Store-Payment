@@ -174,10 +174,18 @@ Passwords are hashed with Werkzeug (scrypt), forms carry a CSRF token, and the t
 login and logout. Orders placed while signed out keep `customer_id = NULL` and stay reachable through
 the order-number lookup.
 
-## Adding a game
+## The catalog
 
-Add a `Game(...)` to `GAMES` in `ellastore/catalog.py`. It appears automatically in the menu,
-the home grid, `/game/<id>`, and the API.
+Games and products live in the `games` and `products` tables, seeded from `SEED_GAMES` in
+`ellastore/catalog.py` the first time the tables are empty. `catalog.load_from_db()` rebuilds the
+in-process copy, so every template and the API keep calling `all_games()` / `get_game()` as before.
+
+Administrators edit prices and disable products or a whole game at `/admin/games`. Disabling hides a
+row from the storefront and the API; it never deletes it, so past orders keep their copy of the title
+and price. The cache is per process: with more than one worker an edit reaches the others on restart.
+
+To add a game from scratch, add a `Game(...)` to `SEED_GAMES` and re-seed a fresh database (`flask
+--app ellastore init-db` on an empty `instance/`).
 
 ## Coupons
 
