@@ -1,6 +1,7 @@
 """ELLASTORE - game top-up web app (Flask application factory)."""
 
 import os
+import secrets
 from datetime import datetime, timedelta
 
 from flask import Flask, current_app
@@ -18,7 +19,9 @@ def create_app(test_config=None):
         SECRET_KEY=os.environ.get("SECRET_KEY", "dev"),
         DATABASE=os.environ.get("TOPUP_DB") or os.path.join(app.instance_path, "topup.db"),
         ADMIN_USERNAME="admin",
-        ADMIN_PASSWORD_HASH=generate_password_hash("admin123"),
+        # No default password. Until `init-admin` writes instance/config.py,
+        # nobody can sign in - which is the point.
+        ADMIN_PASSWORD_HASH=os.environ.get("ADMIN_PASSWORD_HASH"),
         SESSION_COOKIE_HTTPONLY=True,
         SESSION_COOKIE_SAMESITE="Lax",
         # Turn this on (SESSION_COOKIE_SECURE=1) once the site is served over
@@ -40,6 +43,26 @@ def create_app(test_config=None):
     app.config.from_pyfile("config.py", silent=True)
     if test_config:
         app.config.update(test_config)
+
+    # Tests may run without an instance folder, so they get the old convenience
+    # account. A real deployment must create its own with `init-admin`.
+    if app.config.get("TESTING") and not app.config.get("ADMIN_PASSWORD_HASH"):
+        app.config["ADMIN_PASSWORD_HASH"] = generate_password_hash("admin123")
+
+    if not app.config.get("TESTING"):
+        if app.config.get("SECRET_KEY") in (None, "", "dev"):
+            # A predictable key lets anyone forge a session cookie. A random
+            # per-process key is a safe stopgap: sessions just end on restart.
+            app.config["SECRET_KEY"] = secrets.token_hex(32)
+            app.logger.warning(
+                "SECRET_KEY was not configured; using a random key for this process. "
+                "Run `flask --app ellastore init-admin` to persist one."
+            )
+        if not app.config.get("ADMIN_PASSWORD_HASH"):
+            app.logger.warning(
+                "No admin password is configured. Run `flask --app ellastore init-admin` "
+                "before signing in."
+            )
 
     os.makedirs(app.instance_path, exist_ok=True)
     # The API returns game objects keyed by hand; keep the field order stable.

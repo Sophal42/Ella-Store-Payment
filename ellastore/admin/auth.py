@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
+from ..services import ratelimit
 from . import bp
 
 
@@ -72,10 +73,24 @@ def login():
         return redirect(url_for("admin.dashboard"))
 
     if request.method == "POST":
+        wait = ratelimit.check("admin.login", request.remote_addr)
+        if wait:
+            flash(f"Too many attempts. Try again in {wait} seconds.", "error")
+            response = current_app.make_response(render_template("admin/login.html"))
+            response.status_code = 429
+            response.headers["Retry-After"] = str(wait)
+            return response
+
+        password_hash = current_app.config.get("ADMIN_PASSWORD_HASH")
+        if not password_hash:
+            # No default password exists: the store owner has to create one.
+            flash("Admin sign-in is not configured. Run: flask --app ellastore init-admin", "error")
+            return render_template("admin/login.html"), 503
+
         username = request.form.get("username", "")
         password = request.form.get("password", "")
         user_ok = _text_equals(username, current_app.config.get("ADMIN_USERNAME", "admin"))
-        pass_ok = check_password_hash(current_app.config["ADMIN_PASSWORD_HASH"], password)
+        pass_ok = check_password_hash(password_hash, password)
 
         if user_ok and pass_ok:
             session.clear()

@@ -24,6 +24,8 @@ LIMITS = {
     "api.start_payment": (15, 60),
     "api.payment_webhook": (120, 60),
     "api.demo_confirm": (15, 60),
+    # Brute force protection for the only password in the system.
+    "admin.login": (5, 60),
 }
 
 

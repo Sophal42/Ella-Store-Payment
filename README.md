@@ -19,8 +19,10 @@ py -m venv .venv
 .\.venv\Scripts\flask --app ellastore init-admin          # set username/password (writes instance/config.py)
 .\.venv\Scripts\flask --app ellastore seed-demo --count 90 # optional: fake orders for development
 ```
-Open http://127.0.0.1:5000/admin and sign in with the default login **admin / admin123**.
-To change it, run `init-admin` and restart the server. It asks for the password at the console, so run
+There is **no default password**. Run `init-admin` first - it writes the username, the password
+hash and a SECRET_KEY to `instance/config.py` - then sign in at http://127.0.0.1:5000/admin.
+Without that file the login page explains what is missing, and the app starts on a random
+SECRET_KEY (sessions simply end when it restarts). The command asks for the password at the console, so run
 it in a real terminal - piping the password into it does nothing.
 
 Every order page carries a history: creation and each status change are appended to `order_events`
@@ -42,6 +44,8 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   `services/orders.py`; the number shown in the browser is cosmetic.
 - **Order IDs double as receipt keys.** 8 random bytes (16 hex chars). `GET /api/orders/<id>` needs no
   login, so treat the ID as a secret rather than posting it publicly.
+- **No default credentials.** `ADMIN_PASSWORD_HASH` has no fallback; only `init-admin` sets one.
+  Tests get a convenience account, production does not.
 - **API rate limits** (`services/ratelimit.py`; in-process, keyed on the client IP):
 
   | Endpoint | Limit |
@@ -53,6 +57,7 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   | `POST /api/orders/<id>/payment` | 15 / min |
   | `POST /api/payments/webhook` | 120 / min |
   | `POST /api/subscribe` | 10 / min |
+  | `POST /admin/login` | 5 / min |
 
   `/api/games` reads are unlimited. Throttled calls return `429` with a `Retry-After` header;
   `RATELIMIT_ENABLED = False` disables the limits. Counters live on the app instance, so tests get a
