@@ -89,6 +89,17 @@ CREATE TABLE IF NOT EXISTS supplier_requests (
 
 CREATE INDEX IF NOT EXISTS supplier_requests_order ON supplier_requests (order_id, id);
 
+-- Discount codes. `expires_at` is an ISO date, `max_uses` NULL means unlimited,
+-- and `used_count` is only ever incremented.
+CREATE TABLE IF NOT EXISTS coupons (
+    code       TEXT PRIMARY KEY,
+    discount   REAL NOT NULL,
+    expires_at TEXT,
+    max_uses   INTEGER,
+    used_count INTEGER NOT NULL DEFAULT 0,
+    active     INTEGER NOT NULL DEFAULT 1
+);
+
 -- Staff accounts. `role` is 'operator' or 'administrator'; operators can run
 -- orders but not refund, export subscribers or manage accounts.
 CREATE TABLE IF NOT EXISTS admin_users (

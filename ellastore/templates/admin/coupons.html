@@ -1,0 +1,63 @@
+{% extends "admin/base.html" %}
+{% block title %}Coupons{% endblock %}
+{% block heading %}Coupons{% endblock %}
+{% block subheading %}<p class="sub">A coupon works while it is active, unexpired and still has uses left.</p>{% endblock %}
+
+{% block content %}
+<div class="cols detail">
+  <section class="card">
+    <header class="card-head"><h2>Codes</h2></header>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>Code</th><th class="right">Discount</th><th>Expires</th><th class="right">Uses</th><th>Status</th><th class="right">Action</th></tr>
+        </thead>
+        <tbody>
+          {%- for c in coupons %}
+          <tr>
+            <td><strong class="mono">{{ c.code }}</strong></td>
+            <td class="right">{{ (c.discount * 100)|round|int }}%</td>
+            <td class="muted nowrap">{{ c.expires_at or 'never' }}</td>
+            <td class="right mono">{{ c.used_count }}{% if c.max_uses %} / {{ c.max_uses }}{% else %} / &infin;{% endif %}</td>
+            <td>
+              {%- if c.active %}<span class="status status-delivered"><i></i>Active</span>
+              {%- else %}<span class="status status-cancelled"><i></i>Disabled</span>{% endif %}
+            </td>
+            <td class="right">
+              <form method="post" action="{{ url_for('admin.coupon_active', code=c.code) }}" class="row-action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="active" value="{{ '0' if c.active else '1' }}">
+                <button class="btn sm" type="submit">{{ 'Disable' if c.active else 'Enable' }}</button>
+              </form>
+            </td>
+          </tr>
+          {%- else %}
+          <tr><td colspan="6"><p class="empty">No coupons yet.</p></td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <header class="card-head"><h2>New coupon</h2></header>
+    <form method="post" action="{{ url_for('admin.coupon_create') }}" class="decision-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="code">Code</label>
+      <input id="code" name="code" type="text" maxlength="30" required placeholder="SONGKRAN15">
+
+      <label class="field-label" for="discount">Discount (0.01 - 0.99)</label>
+      <input id="discount" name="discount" type="number" step="0.01" min="0.01" max="0.99" required>
+
+      <label class="field-label" for="expires_at">Expires (optional)</label>
+      <input id="expires_at" name="expires_at" type="date">
+
+      <label class="field-label" for="max_uses">Maximum uses (optional)</label>
+      <input id="max_uses" name="max_uses" type="number" min="1" step="1">
+
+      <button class="btn primary" type="submit">Create coupon</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

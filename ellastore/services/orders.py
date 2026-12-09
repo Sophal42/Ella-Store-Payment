@@ -124,6 +124,8 @@ def create(game, uid, server, product_index, pay, coupon=None, customer_id=None)
     columns = ", ".join(order)
     placeholders = ", ".join("?" for _ in order)
     db.execute(f"INSERT INTO orders ({columns}) VALUES ({placeholders})", tuple(order.values()))
+    # The use counter moves in the same transaction as the order.
+    coupons.consume(code)
     db.commit()
     record_event(order["id"], order["status"], actor="customer", note="Order created")
     return order

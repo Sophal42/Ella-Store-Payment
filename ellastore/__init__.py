@@ -75,13 +75,14 @@ def create_app(test_config=None):
 
     # Import the config-file admin as an administrator the first time the
     # account table is empty, so an existing deployment keeps its login.
-    from .services import admin_users
+    from .services import admin_users, coupons
 
     with app.app_context():
         admin_users.bootstrap(
             app.config.get("ADMIN_USERNAME", "admin"),
             app.config.get("ADMIN_PASSWORD_HASH"),
         )
+        coupons.seed()
 
     from .account import bp as account_bp
     from .admin import bp as admin_bp

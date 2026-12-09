@@ -179,6 +179,16 @@ the order-number lookup.
 Add a `Game(...)` to `GAMES` in `ellastore/catalog.py`. It appears automatically in the menu,
 the home grid, `/game/<id>`, and the API.
 
+## Coupons
+
+Codes live in the `coupons` table: a discount fraction, an optional expiry date, an optional maximum
+number of uses, and a use counter. A code is accepted only while it is active, unexpired and under
+its limit, and the counter increments in the same transaction as the order, so the last use cannot be
+sold twice.
+
+`ELLA10` (10% off) is seeded on first run, so a fresh clone still matches the demo. Administrators
+manage codes at `/admin/coupons` - create, set an expiry or a use limit, disable, re-enable.
+
 ## Order lifecycle
 
 ```

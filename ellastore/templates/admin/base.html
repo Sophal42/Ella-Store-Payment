@@ -23,6 +23,7 @@
     {%- if session.admin_role == 'administrator' %}
     {%- set nav = nav + [
       ("admin.subscriber_list", "Subscribers", None),
+      ("admin.coupon_list", "Coupons", None),
       ("admin.staff_list", "Staff", None),
     ] %}
     {%- endif %}

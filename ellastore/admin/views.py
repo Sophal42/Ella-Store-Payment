@@ -8,7 +8,8 @@ from datetime import datetime
 from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
 from ..catalog import all_games, get_game
-from ..services import ValidationError, admin_users, orders, reports, subscribers, suppliers
+from ..services import (ValidationError, admin_users, coupons, orders, reports,
+                        subscribers, suppliers)
 from . import bp
 from .auth import login_required, role_required
 
@@ -266,3 +267,36 @@ def staff_password(user_id):
     except ValidationError as err:
         flash(str(err), "error")
     return redirect(url_for("admin.staff_list"))
+
+# ------------------------------------------------------------------ coupons
+@bp.route("/coupons")
+@role_required("administrator")
+def coupon_list():
+    return render_template("admin/coupons.html", coupons=coupons.all_coupons())
+
+
+@bp.post("/coupons")
+@role_required("administrator")
+def coupon_create():
+    try:
+        coupons.create(
+            request.form.get("code"),
+            request.form.get("discount"),
+            request.form.get("expires_at"),
+            request.form.get("max_uses"),
+        )
+        flash("Coupon created.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("admin.coupon_list"))
+
+
+@bp.post("/coupons/<code>/active")
+@role_required("administrator")
+def coupon_active(code):
+    try:
+        coupons.set_active(code, request.form.get("active") == "1")
+        flash("Coupon updated.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("admin.coupon_list"))
