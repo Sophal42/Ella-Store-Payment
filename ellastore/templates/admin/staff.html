@@ -1,0 +1,72 @@
+{% extends "admin/base.html" %}
+{% block title %}Staff{% endblock %}
+{% block heading %}Staff{% endblock %}
+{% block subheading %}<p class="sub">Operators run the order queue. Administrators can also refund and manage accounts.</p>{% endblock %}
+
+{% block content %}
+<div class="cols detail">
+  <section class="card">
+    <header class="card-head"><h2>Accounts</h2></header>
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr><th>User</th><th>Role</th><th>Status</th><th class="right">Actions</th></tr>
+        </thead>
+        <tbody>
+          {%- for user in users %}
+          <tr>
+            <td><strong>{{ user.username }}</strong><small>{{ user.created_at|datetime }} UTC</small></td>
+            <td>{{ user.role }}</td>
+            <td>
+              {%- if user.active %}<span class="status status-delivered"><i></i>Active</span>
+              {%- else %}<span class="status status-cancelled"><i></i>Disabled</span>{% endif %}
+            </td>
+            <td class="right nowrap">
+              <form method="post" action="{{ url_for('admin.staff_active', user_id=user.id) }}" class="row-action">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="active" value="{{ '0' if user.active else '1' }}">
+                <button class="btn sm" type="submit">{{ 'Disable' if user.active else 'Enable' }}</button>
+              </form>
+            </td>
+          </tr>
+          <tr>
+            <td colspan="4">
+              <form method="post" action="{{ url_for('admin.staff_password', user_id=user.id) }}" class="inline-form">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <label class="sr-only" for="pw-{{ user.id }}">New password for {{ user.username }}</label>
+                <input id="pw-{{ user.id }}" name="password" type="password" minlength="8" required
+                       placeholder="New password for {{ user.username }}">
+                <button class="btn sm" type="submit">Reset password</button>
+              </form>
+            </td>
+          </tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <header class="card-head"><h2>Add an account</h2></header>
+    <form method="post" action="{{ url_for('admin.staff_create') }}" class="decision-form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <label class="field-label" for="username">Username</label>
+      <input id="username" name="username" type="text" maxlength="40" required>
+
+      <label class="field-label" for="password">Password</label>
+      <input id="password" name="password" type="password" minlength="8" required>
+      <p class="decision-note">At least 8 characters.</p>
+
+      <label class="field-label" for="role">Role</label>
+      <select id="role" name="role">
+        {%- for role in roles %}
+        <option value="{{ role }}" {{ 'selected' if role == 'operator' }}>{{ role }}</option>
+        {%- endfor %}
+      </select>
+
+      <button class="btn primary" type="submit">Create account</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

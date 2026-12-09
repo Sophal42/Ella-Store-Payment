@@ -73,6 +73,16 @@ def create_app(test_config=None):
     ratelimit.init_app(app)
     security.init_app(app)
 
+    # Import the config-file admin as an administrator the first time the
+    # account table is empty, so an existing deployment keeps its login.
+    from .services import admin_users
+
+    with app.app_context():
+        admin_users.bootstrap(
+            app.config.get("ADMIN_USERNAME", "admin"),
+            app.config.get("ADMIN_PASSWORD_HASH"),
+        )
+
     from .account import bp as account_bp
     from .admin import bp as admin_bp
     from .routes import api, pages

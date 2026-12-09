@@ -8,9 +8,9 @@ from datetime import datetime
 from flask import Response, abort, flash, redirect, render_template, request, session, url_for
 
 from ..catalog import all_games, get_game
-from ..services import ValidationError, orders, reports, subscribers, suppliers
+from ..services import ValidationError, admin_users, orders, reports, subscribers, suppliers
 from . import bp
-from .auth import login_required
+from .auth import login_required, role_required
 
 PER_PAGE = 20
 
@@ -171,6 +171,11 @@ def order_detail(order_id):
 def order_status(order_id):
     status = request.form.get("status")
     note = (request.form.get("note") or "").strip() or None
+
+    # Operators run the queue; only an administrator can move money back.
+    if status == "refunded" and session.get("admin_role") != "administrator":
+        abort(403)
+
     try:
         orders.update_status(order_id, status, actor=session.get("admin"), note=note)
 
@@ -191,13 +196,13 @@ def order_status(order_id):
 
 
 @bp.route("/subscribers")
-@login_required
+@role_required("administrator")
 def subscriber_list():
     return render_template("admin/subscribers.html", subscribers=subscribers.all_subscribers())
 
 
 @bp.route("/subscribers.csv")
-@login_required
+@role_required("administrator")
 def subscriber_csv():
     buffer = io.StringIO()
     writer = csv.writer(buffer)
@@ -216,3 +221,48 @@ def subscriber_csv():
 @login_required
 def game_list():
     return render_template("admin/games.html", rows=reports.by_game())
+
+# ------------------------------------------------------------------ staff
+@bp.route("/staff")
+@role_required("administrator")
+def staff_list():
+    return render_template("admin/staff.html", users=admin_users.all_users(),
+                           roles=admin_users.ROLES)
+
+
+@bp.post("/staff")
+@role_required("administrator")
+def staff_create():
+    try:
+        admin_users.create(
+            request.form.get("username"),
+            request.form.get("password"),
+            request.form.get("role", "operator"),
+        )
+        flash("Account created.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("admin.staff_list"))
+
+
+@bp.post("/staff/<int:user_id>/active")
+@role_required("administrator")
+def staff_active(user_id):
+    active = request.form.get("active") == "1"
+    try:
+        admin_users.set_active(user_id, active)
+        flash("Account enabled." if active else "Account disabled.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("admin.staff_list"))
+
+
+@bp.post("/staff/<int:user_id>/password")
+@role_required("administrator")
+def staff_password(user_id):
+    try:
+        admin_users.set_password(user_id, request.form.get("password"))
+        flash("Password updated.", "success")
+    except ValidationError as err:
+        flash(str(err), "error")
+    return redirect(url_for("admin.staff_list"))

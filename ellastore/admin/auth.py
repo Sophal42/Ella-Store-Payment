@@ -1,8 +1,8 @@
-"""Admin login, session guard and CSRF protection.
+"""Admin login, session guard, roles and CSRF protection.
 
-One admin account, credentials in `instance/config.py`. That is a deliberate
-scope choice for a single-operator store: no user table, no password reset, no
-roles. Everything here is about not leaking the one session.
+Accounts live in the `admin_users` table: an operator runs the order queue, an
+administrator additionally refunds, exports subscribers and manages accounts.
+The config-file admin is imported as an administrator on first run.
 """
 
 import hmac
@@ -11,9 +11,8 @@ from functools import wraps
 from urllib.parse import urlparse
 
 from flask import abort, current_app, flash, redirect, render_template, request, session, url_for
-from werkzeug.security import check_password_hash
 
-from ..services import ratelimit
+from ..services import admin_users, ratelimit
 from . import bp
 
 
@@ -34,6 +33,20 @@ def login_required(view):
             return redirect(url_for("admin.login", next=request.full_path.rstrip("?")))
         return view(*args, **kwargs)
     return wrapped
+
+
+def role_required(*roles):
+    """Login first, then check the role. 403 for a signed-in wrong role."""
+    def decorator(view):
+        @wraps(view)
+        def wrapped(*args, **kwargs):
+            if not session.get("admin"):
+                return redirect(url_for("admin.login", next=request.full_path.rstrip("?")))
+            if session.get("admin_role") not in roles:
+                abort(403)
+            return view(*args, **kwargs)
+        return wrapped
+    return decorator
 
 
 def csrf_token():
@@ -81,20 +94,20 @@ def login():
             response.headers["Retry-After"] = str(wait)
             return response
 
-        password_hash = current_app.config.get("ADMIN_PASSWORD_HASH")
-        if not password_hash:
+        if admin_users.count() == 0:
             # No default password exists: the store owner has to create one.
             flash("Admin sign-in is not configured. Run: flask --app ellastore init-admin", "error")
             return render_template("admin/login.html"), 503
 
         username = request.form.get("username", "")
         password = request.form.get("password", "")
-        user_ok = _text_equals(username, current_app.config.get("ADMIN_USERNAME", "admin"))
-        pass_ok = check_password_hash(password_hash, password)
+        user = admin_users.authenticate(username, password)
 
-        if user_ok and pass_ok:
+        if user:
             session.clear()
-            session["admin"] = username
+            session["admin"] = user["username"]
+            session["admin_id"] = user["id"]
+            session["admin_role"] = user["role"]
             # clear() dropped the pre-login token, so the next form needs a new one.
             session["csrf"] = secrets.token_urlsafe(32)
             session.permanent = True

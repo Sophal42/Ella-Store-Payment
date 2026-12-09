@@ -84,6 +84,23 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
   answers an older client with a clear message instead of a generic error.
 
+## Staff accounts and roles
+
+Accounts live in the `admin_users` table. The config-file admin is imported as an **administrator** the
+first time the table is empty, and `init-admin` resets that account. Administrators add operators from
+`/admin/staff`, where they can also disable an account or reset its password.
+
+| Action | Operator | Administrator |
+|---|---|---|
+| Dashboard, order list and detail, games | yes | yes |
+| Accept, retry delivery, cancel a pending order | yes | yes |
+| Refund an order | 403 | yes |
+| Subscribers list and CSV export | 403 | yes |
+| Staff accounts | 403 | yes |
+
+`role_required()` in `admin/auth.py` enforces this on the route. The templates hide what a role cannot
+use, but that is convenience - the check is server-side.
+
 ## Frontend
 
 Server-rendered Jinja templates with plain CSS and one JS module - no build step, no CDN framework.
@@ -125,7 +142,8 @@ ellastore/
   db.py                      SQLite connection + schema
   security.py                response headers (CSP, HSTS, no-store on /admin)
   services/                  business logic (no Flask/HTTP, except ratelimit.py)
-    players.py  coupons.py  orders.py  payments.py  subscribers.py  reports.py  ratelimit.py
+    players.py  coupons.py  orders.py  payments.py  subscribers.py  reports.py
+    ratelimit.py  suppliers.py  admin_users.py
   routes/
     pages.py                 HTML pages:  /  and  /game/<id>
     api.py                   JSON API:    /api/...

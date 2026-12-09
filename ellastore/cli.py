@@ -34,7 +34,12 @@ def init_admin(username, password):
         handle.write(f"SECRET_KEY = {secrets.token_hex(32)!r}\n")
         handle.write(f"ADMIN_USERNAME = {username!r}\n")
         handle.write(f"ADMIN_PASSWORD_HASH = {generate_password_hash(password)!r}\n")
-    click.echo(f"Admin '{username}' saved to {path}. Restart the server to apply.")
+    # Keep the account table in step: the config file is only the bootstrap.
+    from .services import admin_users
+
+    admin_users.upsert_administrator(username, password)
+
+    click.echo(f"Admin '{username}' saved to {path} and to the account table.")
 
 
 @click.command("seed-demo")

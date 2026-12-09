@@ -19,8 +19,13 @@
       ("admin.dashboard", "Dashboard", None),
       ("admin.order_list", "Orders", pending_count or None),
       ("admin.game_list", "Games", None),
-      ("admin.subscriber_list", "Subscribers", None),
     ] %}
+    {%- if session.admin_role == 'administrator' %}
+    {%- set nav = nav + [
+      ("admin.subscriber_list", "Subscribers", None),
+      ("admin.staff_list", "Staff", None),
+    ] %}
+    {%- endif %}
     <nav class="side-nav">
       {%- for endpoint, label, badge in nav %}
       {%- set active = request.endpoint == endpoint or (endpoint == 'admin.order_list' and request.endpoint == 'admin.order_detail') %}
@@ -36,7 +41,7 @@
       <a href="{{ url_for('pages.home') }}">View store &rarr;</a>
       <form method="post" action="{{ url_for('admin.logout') }}">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-        <button class="link" type="submit">Log out ({{ session.admin }})</button>
+        <button class="link" type="submit">Log out ({{ session.admin }} &middot; {{ session.admin_role }})</button>
       </form>
     </div>
   </aside>

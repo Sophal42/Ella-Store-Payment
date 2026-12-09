@@ -37,6 +37,7 @@
         <button class="btn primary" type="submit">Accept order</button>
       </form>
 
+      {%- if session.admin_role == 'administrator' %}
       <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="decision-form">
         <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
         <input type="hidden" name="status" value="refunded">
@@ -44,6 +45,9 @@
         <input id="reject-note" name="note" type="text" maxlength="200" required placeholder="Out of stock">
         <button class="btn danger" type="submit">Reject and refund</button>
       </form>
+      {%- else %}
+      <p class="decision-note">Only an administrator can refund a paid order.</p>
+      {%- endif %}
     </div>
     <p class="decision-note">Rejecting refunds the customer - the money has to be returned through the bank.</p>
     {% elif order.status == 'processing' %}
@@ -66,7 +70,7 @@
 
     <form method="post" action="{{ url_for('admin.order_status', order_id=order.id) }}" class="status-form">
       <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-      {%- for s in statuses %}
+      {%- for s in statuses if s != 'refunded' or session.admin_role == 'administrator' %}
       <label class="radio-row">
         <input type="radio" name="status" value="{{ s }}" {{ 'checked' if s == order.status }}>
         {{ status_badge(s) }}

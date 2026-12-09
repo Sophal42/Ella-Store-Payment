@@ -88,6 +88,17 @@ CREATE TABLE IF NOT EXISTS supplier_requests (
 );
 
 CREATE INDEX IF NOT EXISTS supplier_requests_order ON supplier_requests (order_id, id);
+
+-- Staff accounts. `role` is 'operator' or 'administrator'; operators can run
+-- orders but not refund, export subscribers or manage accounts.
+CREATE TABLE IF NOT EXISTS admin_users (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    username      TEXT NOT NULL UNIQUE,
+    password_hash TEXT NOT NULL,
+    role          TEXT NOT NULL,
+    active        INTEGER NOT NULL DEFAULT 1,
+    created_at    TEXT NOT NULL
+);
 """
 
 
