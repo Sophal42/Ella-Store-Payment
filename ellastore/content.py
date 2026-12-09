@@ -11,6 +11,19 @@ STORE = {
     "socials": ("discord", "twitter", "facebook", "youtube"),
 }
 
+# Announcement strip above the header. `active=False` hides it everywhere;
+# bump `version` after changing the text so visitors who dismissed the old one
+# see the new one.
+BANNER = {
+    "active": True,
+    "version": "2026-12",
+    "text": "First top-up? Use coupon ELLA10 for 10% off.",
+    "text_km": "បញ្ចូលទឹកប្រាក់លើកដំបូង? ប្រើគូប៉ុង ELLA10 បញ្ចុះតម្លៃ ១០%។",
+    "href": "/game/mlbb",
+    "label": "Top up MLBB",
+    "label_km": "បញ្ចូល MLBB",
+}
+
 # Home carousel. `theme` maps to a .promo-* CSS class, `lang` sets the
 # document language for that slide so Khmer gets the right font and voice.
 SLIDES = (

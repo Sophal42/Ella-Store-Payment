@@ -149,6 +149,9 @@ STRINGS = {
         "footer.rights": "All rights reserved.",
         "footer.secure": "Secure payment.",
 
+        "banner.label": "Announcement",
+        "banner.close": "Dismiss",
+
         "lang.switch": "ខ្មែរ",
         "lang.switch_label": "Switch to Khmer",
     },
@@ -280,6 +283,9 @@ STRINGS = {
         "footer.subscribe": "ជាវព័ត៌មាន",
         "footer.rights": "រក្សាសិទ្ធិគ្រប់បែបយ៉ាង។",
         "footer.secure": "ការទូទាត់មានសុវត្ថិភាព។",
+
+        "banner.label": "សេចក្តីជូនដំណឹង",
+        "banner.close": "បិទ",
 
         "lang.switch": "English",
         "lang.switch_label": "Switch to English",

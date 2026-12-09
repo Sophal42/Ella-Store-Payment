@@ -166,6 +166,7 @@ def _register_template_helpers(app):
 
         return {
             "store": content.STORE,
+            "banner": content.BANNER,
             "nav_games": all_games(),
             "payment_demo": current_app.config.get("PAYMENT_DEMO", True),
             "current_customer": current_customer(),

@@ -922,3 +922,44 @@ html[lang="km"] body { font-family: "Noto Sans Khmer", Inter, system-ui, sans-se
 .pill-expired { background: #f3f4f6; color: #6b7280; }
 
 .pill-delivery_failed { background: #fef2f2; color: #991b1b; }
+
+/* ---------- announcement bar ---------- */
+.announce { background: linear-gradient(90deg, #1e40af, #3b82f6); color: #fff; }
+.announce[hidden] { display: none; }
+
+.announce-inner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  position: relative;
+  padding-top: 8px;
+  padding-bottom: 8px;
+}
+
+.announce-text { margin: 0; font-size: 12.5px; font-weight: 600; text-align: center; }
+.announce-link { margin-left: 8px; color: #fff; text-decoration: underline; white-space: nowrap; }
+.announce-link:hover { color: #dbeafe; }
+
+.announce-close {
+  position: absolute;
+  right: 8px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .18);
+  color: #fff;
+  font-size: 16px;
+  line-height: 1;
+  cursor: pointer;
+}
+.announce-close:hover { background: rgba(255, 255, 255, .32); }
+
+@media (max-width: 620px) {
+  .announce-inner { padding-right: 34px; }
+  .announce-text { font-size: 11.5px; }
+}

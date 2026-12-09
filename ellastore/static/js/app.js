@@ -119,6 +119,28 @@ function initOrderLive() {
 
 initOrderLive();
 
+/* ---------- announcement bar ---------- */
+const announce = $('[data-announce]');
+
+if (announce) {
+  const key = `ella:banner:${announce.dataset.version || '1'}`;
+
+  try {
+    if (localStorage.getItem(key) === '1') announce.hidden = true;
+  } catch {
+    /* storage disabled - the bar simply stays visible */
+  }
+
+  $('[data-announce-close]', announce)?.addEventListener('click', () => {
+    announce.hidden = true;
+    try {
+      localStorage.setItem(key, '1');
+    } catch {
+      /* ignore */
+    }
+  });
+}
+
 /* ---------- track an order from its number ---------- */
 $$('form[data-track-order]').forEach(form => {
   form.addEventListener('submit', event => {

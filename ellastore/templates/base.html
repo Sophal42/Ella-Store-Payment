@@ -24,6 +24,21 @@
 
 <a class="skip-link" href="#main">{{ t('a11y.skip') }}</a>
 
+{%- if banner and banner.active %}
+<div class="announce" data-announce data-version="{{ banner.version }}" role="region"
+     aria-label="{{ t('banner.label') }}">
+  <div class="wrap announce-inner">
+    <p class="announce-text">
+      {{ banner.text_km if lang == 'km' and banner.text_km else banner.text }}
+      {%- if banner.href %}
+      <a class="announce-link" href="{{ banner.href }}">{{ banner.label_km if lang == 'km' and banner.label_km else banner.label }}</a>
+      {%- endif %}
+    </p>
+    <button type="button" class="announce-close" data-announce-close aria-label="{{ t('banner.close') }}">&times;</button>
+  </div>
+</div>
+{%- endif %}
+
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="logo" href="{{ url_for('pages.home') }}">ELLA<span>STORE</span></a>
