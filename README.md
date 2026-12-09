@@ -84,6 +84,17 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
   answers an older client with a clear message instead of a generic error.
 
+## Testing
+
+`docs/TESTING.md` has the full approach: the automated suite, a manual script for the flows a test
+client cannot see, negative/security checks, and the load test.
+
+```powershell
+.\.venv\Scripts\python -m pytest -q
+```
+
+`locustfile.py` (with `requirements-load.txt`) drives the load test for D7.
+
 ## Deployment
 
 `docs/DEPLOY.md` is the runbook: Ubuntu VPS, gunicorn behind nginx, Let's Encrypt,
