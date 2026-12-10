@@ -5,22 +5,21 @@
       <stop offset="0.55" stop-color="#f59e0b"/>
       <stop offset="1" stop-color="#0f172a"/>
     </linearGradient>
-    <radialGradient id="sheen" cx="0.7" cy="0.2" r="0.8">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.35"/>
+    <radialGradient id="sheen" cx="0.72" cy="0.18" r="0.85">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.34"/>
       <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <rect width="800" height="800" fill="url(#cover)"/>
   <rect width="800" height="800" fill="url(#sheen)"/>
-  <g fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="3">
-    <circle cx="640" cy="180" r="150"/><circle cx="700" cy="620" r="220"/><circle cx="180" cy="660" r="110"/>
+  <g fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3">
+    <circle cx="620" cy="170" r="140"/><circle cx="690" cy="640" r="210"/><circle cx="150" cy="650" r="90"/>
   </g>
-  <text x="60" y="140" font-family="Inter, Arial, sans-serif" font-size="150" font-weight="800"
-        fill="#ffffff" fill-opacity="0.14">F</text>
   <g>
-    <text x="60" y="690" font-family="Inter, Arial, sans-serif" font-size="64" font-weight="800"
-          fill="#ffffff" letter-spacing="1">FREE FIRE</text>
-    <text x="62" y="740" font-family="Inter, Arial, sans-serif" font-size="26" font-weight="600"
-          fill="#e5e7eb" fill-opacity="0.85">Free Fire · Diamonds</text>
+    <rect x="56" y="596" width="5" height="86" rx="2.5" fill="#ffffff" opacity="0.75"/>
+    <text x="84" y="650" font-family="Arial, Helvetica, sans-serif" font-size="58" font-weight="700"
+          fill="#ffffff">Free Fire</text>
+    <text x="86" y="690" font-family="Arial, Helvetica, sans-serif" font-size="24" font-weight="600"
+          fill="#e5e7eb" fill-opacity="0.9">Diamonds</text>
   </g>
 </svg>
