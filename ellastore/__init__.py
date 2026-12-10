@@ -29,7 +29,7 @@ def create_app(test_config=None):
         SESSION_COOKIE_SECURE=os.environ.get("SESSION_COOKIE_SECURE") == "1",
         PERMANENT_SESSION_LIFETIME=timedelta(hours=8),
         # Per-route limits for the JSON API live in services/ratelimit.py.
-        RATELIMIT_ENABLED=True,
+        RATELIMIT_ENABLED=os.environ.get("RATELIMIT_ENABLED", "1") == "1",
         # Signs the payment provider's webhook callbacks. Change it in
         # instance/config.py and configure the same value at the provider.
         PAYMENT_SECRET=os.environ.get("PAYMENT_SECRET", "dev-payment-secret"),

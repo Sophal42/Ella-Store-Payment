@@ -92,6 +92,7 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
 | `docs/DEPLOY.md` | VPS runbook: gunicorn, nginx, HTTPS, backups (D2) |
 | `docs/TESTING.md` | automated suite, manual script, negative checks, load test |
 | `docs/PRESENTATION.md` | slide outline |
+| `docs/LOAD_TEST.md` | Locust run, numbers and the one outlier (D7) |
 
 ## Testing
 

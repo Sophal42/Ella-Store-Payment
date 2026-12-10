@@ -116,6 +116,10 @@ minutes. Watch the 95th percentile and the failure count. Expect some 429s
 because the order endpoint allows 15 per minute per IP; for a pure capacity
 number, start the server with `RATELIMIT_ENABLED=0` and note that in the report.
 
+A completed run is recorded in `docs/LOAD_TEST.md`: 50 users, 358 requests,
+0 % failures, 95th percentile 31 ms, plus the one 50-second outlier worth
+knowing about.
+
 ## 8. Deployment smoke test
 
 Once `docs/DEPLOY.md` is executed, run its §7 checklist against the public URL.
