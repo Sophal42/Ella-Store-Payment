@@ -73,3 +73,25 @@ def test_unknown_order_receipt_is_404(client):
     r = client.get("/order/NOPE")
     assert r.status_code == 404
     assert "Page not found" in r.get_data(as_text=True)
+
+
+def test_a_bundled_cover_is_used_for_the_game_card(app, tmp_path):
+    """static/img/games/<id>.png is picked up without touching the catalog."""
+    static = tmp_path / "static"
+    (static / "img" / "games").mkdir(parents=True)
+    (static / "img" / "games" / "pubg.png").write_bytes(b"\x89PNG\r\n\x1a\n")
+
+    app.static_folder = str(static)
+    html = app.test_client().get("/").get_data(as_text=True)
+
+    assert 'class="game-cover" src="/static/img/games/pubg.png"' in html
+    # Real artwork replaces the text logo.
+    assert '<span class="game-logo">PUBG MOBILE</span>' not in html
+
+
+def test_games_without_a_cover_keep_the_text_logo(app, tmp_path):
+    app.static_folder = str(tmp_path / "empty-static")
+
+    html = app.test_client().get("/").get_data(as_text=True)
+    assert "game-cover" not in html
+    assert '<span class="game-logo">PUBG MOBILE</span>' in html

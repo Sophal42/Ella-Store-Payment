@@ -4,7 +4,7 @@ import os
 import secrets
 from datetime import datetime, timedelta
 
-from flask import Flask, current_app
+from flask import Flask, current_app, url_for
 from werkzeug.security import generate_password_hash
 
 from . import cli, content, db, security
@@ -142,6 +142,7 @@ def _register_template_helpers(app):
     app.add_template_filter(lambda amount: f"${amount:,.2f}", "money")
     app.add_template_filter(_format_datetime, "datetime")
     app.add_template_filter(lambda value: (value or "").replace("_", " ").capitalize(), "humanize")
+    app.add_template_filter(_game_cover, "game_cover")
 
     @app.template_filter("status_label")
     def _status_label(value):
@@ -185,4 +186,23 @@ def _format_datetime(value):
         return datetime.fromisoformat(value).strftime("%d %b %Y, %H:%M")
     except (TypeError, ValueError):
         return ""
+
+
+# Tried in this order when a game card needs artwork.
+COVER_EXTENSIONS = ("png", "jpg", "jpeg", "webp", "svg")
+
+
+def _game_cover(game):
+    """The stored cover URL, or a bundled static/img/games/<id>.* if present.
+
+    Dropping ellastore/static/img/games/pubg.png into the project is enough to
+    give PUBG artwork - no catalog edit and no database update needed.
+    """
+    if game.cover:
+        return game.cover
+    for extension in COVER_EXTENSIONS:
+        filename = f"img/games/{game.id}.{extension}"
+        if os.path.isfile(os.path.join(current_app.static_folder, filename)):
+            return url_for("static", filename=filename)
+    return ""
 
