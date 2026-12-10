@@ -970,3 +970,34 @@ html[lang="km"] body { font-family: "Noto Sans Khmer", Inter, system-ui, sans-se
   .announce-inner { padding-right: 34px; }
   .announce-text { font-size: 11.5px; }
 }
+
+/* Game hero artwork: image layer, dark scrim, text on top. */
+.game-hero {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  min-height: 190px;
+  overflow: hidden;
+}
+.game-hero-img {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.game-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  background: linear-gradient(90deg, rgba(2, 6, 23, .72) 0%, rgba(2, 6, 23, .38) 55%, rgba(2, 6, 23, .12) 100%);
+}
+.game-hero-body { position: relative; z-index: 2; }
+.game-hero h1 { text-shadow: 0 2px 12px rgba(0, 0, 0, .45); }
+
+@media (max-width: 620px) {
+  .game-hero { min-height: 150px; }
+  .game-hero h1 { font-size: 22px; }
+}

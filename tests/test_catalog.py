@@ -111,3 +111,31 @@ def test_the_games_page_lists_every_game_with_a_manage_link(client):
 
     assert "Manage" in html
     assert html.count("/admin/games/") >= 10
+
+
+def test_the_game_hero_uses_the_banner_image(client):
+    html = client.get("/game/pubg").get_data(as_text=True)
+
+    assert "game-hero-img" in html
+    assert "/static/img/banners/pubg.svg" in html
+
+
+def test_the_placeholder_artwork_is_served(client):
+    response = client.get("/static/img/banners/pubg.svg")
+
+    assert response.status_code == 200
+    assert response.mimetype == "image/svg+xml"
+
+
+def test_a_custom_banner_url_wins(client, app):
+    from ellastore import catalog
+    from ellastore.db import get_db
+
+    with app.app_context():
+        get_db().execute("UPDATE games SET banner = ? WHERE id = 'pubg'",
+                         ("https://cdn.example.test/pubg.jpg",))
+        get_db().commit()
+        catalog.load_from_db()
+
+    html = client.get("/game/pubg").get_data(as_text=True)
+    assert "https://cdn.example.test/pubg.jpg" in html

@@ -195,7 +195,9 @@ def load_from_db():
             flag=bool(row["flag"]),
             cover=row["cover"] or "",
             icon=row["icon"] or "",
-            banner=row["banner"] or "",
+            # Fall back to the generated placeholder so a fresh database still
+            # shows artwork; an administrator can override the URL per game.
+            banner=row["banner"] or f"/static/img/banners/{row['id']}.svg",
         )
         for row in game_rows
     )

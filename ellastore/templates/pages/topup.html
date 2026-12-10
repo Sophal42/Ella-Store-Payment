@@ -7,8 +7,13 @@
   <a class="back" href="{{ url_for('pages.home') }}">&larr; {{ t('topup.back') }}</a>
 
   <section class="game-hero" style="background: {{ game.grad }}">
-    <h1>{{ game.name }}</h1>
-    <p>{{ t('topup.options', unit=game.unit, count=game.products|length) }}</p>
+    {%- if game.banner %}
+    <img class="game-hero-img" src="{{ game.banner }}" alt="" loading="lazy" decoding="async">
+    {%- endif %}
+    <div class="game-hero-body">
+      <h1>{{ game.name }}</h1>
+      <p>{{ t('topup.options', unit=game.unit, count=game.products|length) }}</p>
+    </div>
   </section>
 
   <div class="topup-grid">
