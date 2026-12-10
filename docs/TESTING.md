@@ -8,7 +8,8 @@ before a demo.
 
 ```powershell
 # From the project root.
-.\.venvScriptspython -m pytest -q -p nocacheprovider
+.\.venv\Scripts\python -m pytest  ## everything
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider #Ingnor Catch
 
 ```
 
