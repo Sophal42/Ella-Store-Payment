@@ -7,15 +7,14 @@ before a demo.
 ## 1. Quick reference
 
 ```powershell
-cd D:\LeurStudy\FinalProject\Ella-Store-Payment
-
+# From the project root.
 .\.venv\Scripts\python -m pytest                 # everything
 .\.venv\Scripts\python -m pytest -q -x           # stop at the first failure
 .\.venv\Scripts\python -m pytest tests/test_payments.py -v
 .\.venv\Scripts\python -m pytest -k "expiry or coupon"
 ```
 
-Expect **139 passed**. If a test fails only on your machine, check that you are
+Expect **145 passed**. If a test fails only on your machine, check that you are
 using `.venv` — the system Python has no pytest.
 
 ## 2. What the automated suite covers
@@ -34,6 +33,7 @@ using `.venv` — the system Python has no pytest.
 | `test_catalog.py` | seeding, price edit, disabling a product or a game |
 | `test_accounts.py` | register, login, own-orders-only, CSRF |
 | `test_i18n.py` | language switch, cookie, fallback |
+| `test_banner.py` | announcement bar content, Khmer variant, off switch |
 | `test_security.py` | headers, CSP, HSTS, no-store on admin |
 | `test_errors.py` | 405/500 pages and JSON variants |
 | `test_proxy.py` | `TRUST_PROXY` opt-in |
