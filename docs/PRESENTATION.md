@@ -18,11 +18,11 @@ pre-start the server so nobody waits on a boot screen.
 ## 0:00-0:30 — Opening (Front-end)
 
 **SAY:**
-"We are Group [X], and our project is **Ella Store** — a game top-up shop for
+"We are Group [3], and our project is **Ella Store** — a game top-up shop for
 Cambodia. Customers pay with ABA KHQR, the shop accepts and delivers the order,
 and one small admin panel runs the whole store.
 
-I am [name] and I worked on the front-end. [Name] did the back-end, and [name]
+I am [Chhim Sophal] and I worked on the front-end. [Chan puleur] did the back-end, and [Seng sodevit]
 did QA and testing. We will show the store first, then how it works under the
 hood, then how we tested it."
 
@@ -55,7 +55,7 @@ hood, then how we tested it."
    interface, including the banner and the receipt, follows it."
    **DO:** click `ខ្មែរ`, show the Khmer home page, then click `English`.
 
-6. "Now a purchase. I open PUBG, enter a player ID, and the server checks it."
+6. Example !!! "Now a purchase. I open PUBG, enter a player ID, and the server checks it."
    **DO:** open PUBG, type `888888`, click **Check player** — a fake nickname
    appears (the provider is mocked).
 
