@@ -84,6 +84,15 @@ The dashboard revenue chart switches between 7, 14, 30 and 90 day windows with `
   accounts and a balance table, and a balance nobody can log in to own is not a feature. The API still
   answers an older client with a clear message instead of a generic error.
 
+## Documentation
+
+| File | Contents |
+|---|---|
+| `docs/API.md` | every JSON endpoint, payload, error shape and rate limit (D4) |
+| `docs/DEPLOY.md` | VPS runbook: gunicorn, nginx, HTTPS, backups (D2) |
+| `docs/TESTING.md` | automated suite, manual script, negative checks, load test |
+| `docs/PRESENTATION.md` | slide outline |
+
 ## Testing
 
 `docs/TESTING.md` has the full approach: the automated suite, a manual script for the flows a test
