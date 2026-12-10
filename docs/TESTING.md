@@ -8,10 +8,8 @@ before a demo.
 
 ```powershell
 # From the project root.
-.\.venv\Scripts\python -m pytest                 # everything
-.\.venv\Scripts\python -m pytest -q -x           # stop at the first failure
-.\.venv\Scripts\python -m pytest tests/test_payments.py -v
-.\.venv\Scripts\python -m pytest -k "expiry or coupon"
+.\.venvScriptspython -m pytest -q -p nocacheprovider
+
 ```
 
 Expect **145 passed**. If a test fails only on your machine, check that you are
